@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Agro — แผนแม่บทสวนวนเกษตร 15 ปี (สว่างแดนดิน จ.สกลนคร)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Noto+Serif+Thai:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/app.css" />
+</head>
+<body>
+  <!-- Clean Executive Top Bar -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22V8"></path>
+            <path d="M5 12H2a10 10 0 0 0 20 0h-3"></path>
+            <path d="M12 8a4 4 0 0 0 4-4c-2.5 0-4 1.5-4 4Z"></path>
+            <path d="M12 8a4 4 0 0 1-4-4c2.5 0 4 1.5 4 4Z"></path>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">Smart Agro สว่างแดนดิน</div>
+          <div class="brand-loc">แผนแม่บทสวนวนเกษตร 15 ปี (พ.ศ. 2570–2585) • โฉนด 7 ไร่ 2 งาน 24 ตร.ว.</div>
+        </div>
+      </div>
+
+      <nav class="nav-pills" aria-label="เมนูหลัก">
+        <button type="button" class="nav-btn active" data-tab="map">แผนผังโครงการ</button>
+        <button type="button" class="nav-btn" data-tab="roadmap">แผนงาน &amp; งบประมาณ</button>
+        <button type="button" class="nav-btn" data-tab="products">ผลผลิต &amp; แปรรูป</button>
+        <button type="button" class="nav-btn" data-tab="business">แผนธุรกิจ &amp; รายได้</button>
+        <button type="button" class="nav-btn" data-tab="research">วิจัยพืช &amp; ขยายผล</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ==================== TAB 1: EXECUTIVE MAP SHOWCASE ==================== -->
+  <section id="tab-map" class="view-section active">
+    <div class="container">
+      <div class="section-intro">
+        <div>
+          <h1>แผนผังการพัฒนาพื้นที่ 15 ปี (สเกลจริง 1:1 เมตร)</h1>
+          <p>กลยุทธ์ล้อมกรอบจากขอบนอกเข้าสู่ด้านใน — เว้นพื้นที่ตรงกลางให้พี่ชายปล่อยวัวได้ตามปกติ 12 ปี และกันพื้นที่ ~1 ไร่มุมถนนสีแดงฝั่งสถานีอนามัยสำหรับโรงเรือน ลานตากเมล็ด และแปรรูปในอนาคต</p>
+        </div>
+      </div>
+
+      <!-- Clean 1-Row Story Controls -->
+      <div class="map-controls-bar">
+        <div class="control-group">
+          <span class="control-label">ช่วงเวลา:</span>
+          <div id="phase-selector" class="control-group"></div>
+        </div>
+        <div class="control-group">
+          <span class="control-label">มุมมองเฉพาะด้าน:</span>
+          <div id="lens-selector" class="control-group">
+            <button type="button" class="seg-btn lens active" data-lens="overview">ภาพรวมทั้งหมด</button>
+            <button type="button" class="seg-btn lens" data-lens="water">ระบบน้ำ &amp; ระบายน้ำ</button>
+            <button type="button" class="seg-btn lens" data-lens="planting">พื้นที่ปลูก &amp; เลี้ยงวัว</button>
+            <button type="button" class="seg-btn lens" data-lens="processing">โซนแปรรูป 1 ไร่ &amp; ถนน</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Spacious Interactive Map Frame -->
+      <div class="map-frame">
+        <div class="map-mode-pills" role="group" aria-label="รูปแบบพื้นหลังแผนผัง">
+          <button type="button" class="mode-pill active" data-mode="clean">ภาพดาวเทียม</button>
+          <button type="button" class="mode-pill" data-mode="vector">แผนผังลายเส้น</button>
+          <button type="button" class="mode-pill" data-mode="deed">เทียบโฉนดจริง</button>
+        </div>
+
+        <div class="map-zoom-stack">
+          <button type="button" class="zoom-btn" id="btn-zoom-in" aria-label="ขยายแผนผัง">+</button>
+          <button type="button" class="zoom-btn" id="btn-zoom-out" aria-label="ย่อแผนผัง">−</button>
+          <button type="button" class="zoom-btn" id="btn-zoom-reset" aria-label="กลับสู่มุมมองเริ่มต้น">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
+          </button>
+        </div>
+
+        <svg id="masterplan-svg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="แผนผังโครงการสวนวนเกษตร 7 ไร่ 2 งาน 24 ตารางวา"></svg>
+
+        <div class="map-caption-bar">
+          <h3 id="caption-title">ปีที่ 1 (พ.ศ. 2570): ปั้นโครงสร้างดิน &amp; ปักแนวเขต</h3>
+          <p id="caption-body"></p>
+          <div class="map-gps-line tabular" id="map-gps-line">คลิกที่โซน ถนน ร่องน้ำ หรือต้นไม้บนแผนผังเพื่ออ่านรายละเอียด</div>
+        </div>
+
+        <aside id="story-drawer" class="story-drawer is-hidden" aria-label="รายละเอียดพื้นที่ที่เลือก"></aside>
+      </div>
+
+      <!-- Clean Horizontal Legend -->
+      <div class="legend-strip">
+        <span class="legend-item"><span class="swatch" style="background:#dc2626"></span>ถนนสีแดง 5.0 ม.</span>
+        <span class="legend-item"><span class="swatch" style="background:#0284c7"></span>ร่องระบายน้ำ &amp; คลองไส้ไก่</span>
+        <span class="legend-item"><span class="swatch" style="background:#84cc16"></span>พื้นที่เลี้ยงวัวกลางแปลง (12 ปี)</span>
+        <span class="legend-item"><span class="swatch" style="background:#7c3aed"></span>โซนโรงเรือน / แปรรูป (~1 ไร่)</span>
+        <span class="legend-item"><span class="swatch round" style="background:#14532d"></span>ต้นไม้ใหญ่เดิม 7 ต้น</span>
+        <span class="legend-item"><span class="swatch round" style="background:#16a34a"></span>ไผ่ &amp; ไม้ป่าเศรษฐกิจ (ปี 2)</span>
+        <span class="legend-item"><span class="swatch round" style="background:#0ea5e9"></span>มะพร้าวกะทิ &amp; น้ำหอม (ปี 3)</span>
+        <span class="legend-item"><span class="swatch round" style="background:#a855f7"></span>อะโวคาโด &amp; แมคคาเดเมีย (ปี 3)</span>
+        <span class="legend-item"><span class="swatch round" style="background:#78350f"></span>โกโก้ &amp; กาแฟ (ปี 12–15)</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: ROADMAP & BUDGET ==================== -->
+  <section id="tab-roadmap" class="view-section">
+    <div class="container">
+      <div class="section-intro">
+        <div>
+          <h1>แผนปฏิบัติการ 15 ปี &amp; งบประมาณ 3 ปีแรก</h1>
+          <p>วางจังหวะงานให้ตรงกับรอบเดินทางกลับบ้านปีละ 2–3 ครั้ง (สงกรานต์, ต้นฝน พ.ค.–มิ.ย., ปลายฝน ต.ค.) โดยไม่สร้างภาระให้พี่ชาย</p>
+        </div>
+      </div>
+
+      <div class="kpi-strip">
+        <div class="kpi-tile"><div class="label">ขนาดแปลงหลัก</div><div class="val tabular">7 ไร่ 2 งาน 24 ตร.ว.</div><div class="sub">12,096 ตร.ม. + แปลงสำรอง 8 ไร่</div></div>
+        <div class="kpi-tile"><div class="label">งบประมาณ 3 ปีแรก</div><div class="val tabular">150,000 บาท</div><div class="sub">กระจายปีละ 45,000–55,000 บาท</div></div>
+        <div class="kpi-tile"><div class="label">ภาระงานพี่ชาย</div><div class="val">0%</div><div class="sub">ปล่อยวัวตรงกลางได้ 12 ปี ไม่ต้องรดน้ำ</div></div>
+        <div class="kpi-tile"><div class="label">เป้าหมายเกษียณ</div><div class="val tabular">พ.ศ. 2585</div><div class="sub">ปลูกรอล่วงหน้า 15 ปีเต็ม</div></div>
+      </div>
+
+      <div class="phase-timeline" id="phase-timeline"></div>
+
+      <div class="two-col">
+        <div class="surface-block">
+          <div class="block-head">
+            <h2>สัดส่วนงบประมาณ 3 ปีแรก</h2>
+            <span class="tabular">รวม 150,000 บาท</span>
+          </div>
+          <div id="budget-bars"></div>
+          <div class="notice-box">
+            <strong>ข้อควรระวังระดับดินฝั่งติดสถานีอนามัย:</strong> สถานีอนามัยบ้านตาลถมดินสูง +2.0 ม. จึงต้องขุดร่องดักน้ำลึก 60–80 ซม. ระบายออกฝั่งซ้าย ปลูกไผ่ยึดตลิ่ง และกันพื้นที่มุมถนน 1 ไร่ทำโซนโรงเรือน/ลานตากแทนการปลูกไม้ผลที่รากเน่าง่าย
+          </div>
+        </div>
+
+        <div class="surface-block">
+          <div class="block-head">
+            <h2>รายละเอียดการใช้จ่ายตามรอบกลับบ้าน</h2>
+            <span>ปี 2570–2572</span>
+          </div>
+          <div class="table-wrap">
+            <table class="exec-table">
+              <thead><tr><th>รอบเวลา</th><th>รายการดำเนินการ</th><th style="text-align:right">งบประมาณ</th></tr></thead>
+              <tbody id="budget-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="surface-block">
+        <div class="block-head">
+          <h2>งบประมาณจริงตลอดโครงการ 15 ปี (อ้างอิงราคาตลาดไทย • กรอบ 1,000,000 บาท)</h2>
+          <span class="tabular">ลงทุนจริง ~930,000 บาท + สำรอง 70,000 บาท</span>
+        </div>
+        <div class="table-wrap">
+          <table class="exec-table">
+            <thead>
+              <tr>
+                <th>เฟส / ช่วงเวลา</th>
+                <th>หมวดการลงทุน</th>
+                <th>ฐานราคาอ้างอิงจริง (ตลาดไทย/อีสาน)</th>
+                <th style="text-align:right">งบประมาณ</th>
+              </tr>
+            </thead>
+            <tbody id="master-budget-15yr-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="surface-block">
+        <div class="block-head">
+          <h2>กติกาดูแลสวนร่วมกับพี่ชาย (ไม่สร้างภาระ)</h2>
+          <span>ไม่ต้องรดน้ำ • ไม่ต้องใส่ปุ๋ย • เพียงสังเกตผ่านตาระหว่างเดินดูวัวทุกวัน</span>
+        </div>
+        <div class="card-grid-4" id="brother-guide-grid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3: PRODUCTS & SPECIES ==================== -->
+  <section id="tab-products" class="view-section">
+    <div class="container">
+      <div class="section-intro">
+        <div>
+          <h1>ผลผลิตหลัก &amp; แผนการแปรรูปหลังเกษียณ</h1>
+          <p>คัดเลือกพันธุ์ไม้ตามหลัก Right Tree, Right Place เพื่อต่อยอดเป็นผลิตภัณฑ์มูลค่าเพิ่มในโซนโรงเรือนแปรรูป 1 ไร่</p>
+        </div>
+      </div>
+
+      <div class="surface-block">
+        <div class="block-head">
+          <h2>4 สายผลิตภัณฑ์เรือธง (Value-Added Lineup)</h2>
+          <span>ผลิตและแปรรูปครบวงจรในสวน</span>
+        </div>
+        <div class="card-grid-4" id="processing-cards"></div>
+      </div>
+
+      <div class="surface-block">
+        <div class="block-head">
+          <h2>การจัดสรรพื้นที่โซนโรงเรือน &amp; แปรรูป 1 ไร่ (มุมถนนสีแดง)</h2>
+          <span>~1,604 ตร.ม. • รถเข้าจากทางหลวง 2091 ได้ทันทีโดยไม่รบกวนแปลงปลูก</span>
+        </div>
+        <div class="card-grid-4" id="hub-layout-grid"></div>
+      </div>
+
+      <div class="surface-block">
+        <div class="block-head">
+          <h2>บัญชีสายพันธุ์พืชแยกตามโซนปลูก</h2>
+          <span>คลิก "ดูบนแผนผัง" เพื่อชี้ตำแหน่งปลูกจริง</span>
+        </div>
+        <div class="table-wrap">
+          <table class="exec-table">
+            <thead>
+              <tr>
+                <th>ชนิดพืช</th>
+                <th>ปีที่ปลูก</th>
+                <th>จำนวน</th>
+                <th>ระยะปลูก</th>
+                <th>โซนพื้นที่</th>
+                <th>บทบาท &amp; การแปรรูป</th>
+                <th>ตำแหน่ง</th>
+              </tr>
+            </thead>
+            <tbody id="species-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 4: BUSINESS PLAN & REVENUE ==================== -->
+  <section id="tab-business" class="view-section">
+    <div class="container">
+      <div class="section-intro">
+        <div>
+          <h1>แผนดำเนินธุรกิจ &amp; คาดการณ์รายได้ 15 ปี</h1>
+          <p>โมเดลธุรกิจเกษตรประณีตต้นทุนต่ำในช่วง 12 ปีแรก และสร้างกระแสเงินสดจากการแปรรูปตรงสู่ผู้บริโภคในวัยเกษียณ</p>
+        </div>
+      </div>
+
+      <div class="kpi-strip" id="biz-kpis"></div>
+
+      <div class="surface-block">
+        <div class="block-head">
+          <h2>ประมาณการเงินลงทุนและรายได้รายช่วงเวลา (พ.ศ. 2570–2585+)</h2>
+          <span>หน่วย: บาท/ปี (กรณีฐาน)</span>
+        </div>
+        <div class="chart-wrap" id="cashflow-chart"></div>
+        <p class="disclaimer-note" id="biz-disclaimer"></p>
+      </div>
+
+      <div class="surface-block">
+        <div class="block-head">
+          <h2>โครงสร้างรายได้คาดการณ์แยกตามกลุ่มผลผลิต (เฟสเกษียณปีที่ 15+)</h2>
+          <span>เน้นแปรรูปเพิ่มมูลค่าแทนการขายวัตถุดิบดิบ</span>
+        </div>
+        <div class="table-wrap">
+          <table class="exec-table">
+            <thead>
+              <tr>
+                <th>กลุ่มผลิตภัณฑ์ / แหล่งวัตถุดิบ</th>
+                <th>ผลผลิตคาดการณ์ต่อปี</th>
+                <th>กลยุทธ์เพิ่มมูลค่า</th>
+                <th style="text-align:right">รายได้คาดการณ์ (ฐาน)</th>
+              </tr>
+            </thead>
+            <tbody id="revenue-streams-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="surface-block">
+          <div class="block-head">
+            <h2>แผนการตลาดและช่องทางจำหน่าย</h2>
+            <span>Direct-to-Consumer + Farm Café</span>
+          </div>
+          <div class="card-grid-2" id="marketing-grid"></div>
+        </div>
+
+        <div class="surface-block">
+          <div class="block-head">
+            <h2>หลักการบัญชีและวินัยทางการเงิน</h2>
+            <span>แยกบัญชีสวน • คุมต้นทุนคงที่</span>
+          </div>
+          <div class="card-grid-2" id="accounting-grid"></div>
+        </div>
+      </div>
+
+      <div class="surface-block">
+        <div class="block-head">
+          <h2>การบริหารความเสี่ยงหลัก 5 ด้าน (Risk &amp; Mitigation)</h2>
+          <span>ออกแบบเชิงป้องกันตั้งแต่ปีที่ 1 เพื่อลดความเสียหายช่วงไม่อยู่หน้างาน</span>
+        </div>
+        <div class="table-wrap">
+          <table class="exec-table">
+            <thead><tr><th>ความเสี่ยงหน้างาน</th><th>ระดับ</th><th>แนวทางป้องกันและรับมือ</th></tr></thead>
+            <tbody id="risk-matrix-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="surface-block">
+          <div class="block-head">
+            <h2>แผนนำเทคโนโลยีมาใช้ตามจังหวะเวลา</h2>
+            <span>Right-Sized Smart Farming</span>
+          </div>
+          <div id="tech-roadmap-list" style="display:grid;gap:12px"></div>
+        </div>
+
+        <div class="surface-block">
+          <div class="block-head">
+            <h2>กฎหมาย ภาษี และทรัพย์สินระยะยาว</h2>
+            <span>พ.ร.บ.ป่าไม้ 2562 • ภาษีเกษตร • แปลงสำรอง 8 ไร่</span>
+          </div>
+          <div id="legal-tax-list" style="display:grid;gap:12px"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 5: RESEARCH & EXPANSION ==================== -->
+  <section id="tab-research" class="view-section">
+    <div class="container">
+      <div class="section-intro">
+        <div>
+          <h1>ข้อมูลวิจัยพืชเศรษฐกิจ เทรนด์โลก &amp; แผนขยายผล 3 แปลง</h1>
+          <p>วิเคราะห์เชิงลึกจากข้อมูลตลาดโลก ภาวะโลกร้อน และความเหมาะสมจริงของพื้นที่ราบ อ.สว่างแดนดิน (ความสูง ~168 ม. เหนือระดับน้ำทะเล) พร้อมแนวทางขยายผลสู่แปลงสำรอง 8 + 7 ไร่ โดยไม่ปลูกข้าว</p>
+        </div>
+      </div>
+
+      <div class="surface-block">
+        <div class="block-head">
+          <h2>แนวโน้มตลาดโลก &amp; ผลกระทบภาวะโลกร้อน (โกโก้ • กาแฟโรบัสต้า • วานิลลา)</h2>
+          <span>ข้อมูลวิจัยตลาดโลก 2567–2569</span>
+        </div>
+        <div class="card-grid-2" id="research-macro-grid"></div>
+      </div>
+
+      <div class="surface-block">
+        <div class="block-head">
+          <h2>ผลการประเมินความเหมาะสมจริงที่ความสูง ~168 ม. (สกลนคร)</h2>
+          <span>ข้อเท็จจริงทางวิชาการเกษตร &amp; คำแนะนำปรับแผน</span>
+        </div>
+        <div class="card-grid-2" id="research-agronomy-grid"></div>
+      </div>
+
+      <div class="surface-block">
+        <div class="block-head">
+          <h2>แผนขยายผลระยะยาว: แปลงหลัก 7.5 ไร่ + แปลงสำรอง 8 ไร่ + 7 ไร่ (ไม่ปลูกข้าว)</h2>
+          <span>ใช้แปลงหลักเป็น Mother Farm ก่อนขยายผลเมื่อได้ Know-how</span>
+        </div>
+        <div class="table-wrap">
+          <table class="exec-table">
+            <thead>
+              <tr>
+                <th>แปลงที่ดิน / พื้นที่</th>
+                <th>บทบาทเชิงกลยุทธ์</th>
+                <th>ช่วงเวลา</th>
+                <th>แนวทางการจัดการ</th>
+              </tr>
+            </thead>
+            <tbody id="research-expansion-body"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="surface-block">
+        <div class="block-head">
+          <h2>หน่วยงานรัฐ &amp; มหาวิทยาลัยที่ขอ Consult / บริการฟรีใน จ.สกลนคร</h2>
+          <span>มก.ฉกส. • กรมพัฒนาที่ดิน • กรมป่าไม้ • ศูนย์ภูพาน</span>
+        </div>
+        <div class="table-wrap">
+          <table class="exec-table">
+            <thead>
+              <tr>
+                <th>หน่วยงาน</th>
+                <th>สังกัด / ติดต่อ</th>
+                <th>บริการ &amp; ประเด็นที่ขอคำปรึกษาได้</th>
+              </tr>
+            </thead>
+            <tbody id="research-consult-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
