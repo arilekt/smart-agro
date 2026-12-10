@@ -19,7 +19,10 @@ const state = {
   lens: 'overview',
   mapMode: 'clean', // 'clean' | 'vector' | 'deed'
   selectedId: null,
-  selectedContext: null
+  selectedContext: null,
+  kbCategory: 'all',
+  kbQuery: '',
+  kbArticleSlug: null
 };
 
 let master = null;
@@ -27,22 +30,25 @@ let plan = null;
 let biz = null;
 let dossier = null;
 let kb = null;
+let kbBlog = null;
 let geo = null;
 let map = null;
 
 async function init() {
-  const [mRes, pRes, bRes, rRes, kRes] = await Promise.all([
+  const [mRes, pRes, bRes, rRes, kRes, blogRes] = await Promise.all([
     fetch('data/site-master.json'),
     fetch('data/agro-plan.json'),
     fetch('data/business-plan.json'),
     fetch('data/research-dossier.json'),
-    fetch('data/kb-showcase.json')
+    fetch('data/kb-showcase.json'),
+    fetch('data/kb-blog.json')
   ]);
   master = await mRes.json();
   plan = await pRes.json();
   biz = await bRes.json();
   dossier = await rRes.json();
   kb = await kRes.json();
+  kbBlog = await blogRes.json();
 
   geo = createGeo(master.calibration);
   map = new MapRenderer(document.getElementById('masterplan-svg'), master, geo, {
@@ -71,6 +77,9 @@ async function init() {
   renderProductsTab();
   renderBusinessTab();
   renderResearchTab();
+  initKbBlogTab();
+  syncRouteFromHash();
+  window.addEventListener('hashchange', syncRouteFromHash);
 }
 
 // ==================== NAVIGATION ====================
@@ -83,7 +92,19 @@ function switchTab(tabId) {
 
 function bindNavigation() {
   document.querySelectorAll('.nav-btn').forEach(btn => {
-    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.tab;
+      if (target === 'kb' && state.tab === 'kb' && state.kbArticleSlug) {
+        closeKbArticle();
+        return;
+      }
+      switchTab(target);
+      if (target === 'kb') {
+        if (!state.kbArticleSlug) history.replaceState(null, '', '#kb');
+      } else if (location.hash.startsWith('#kb')) {
+        history.replaceState(null, '', `#${target}`);
+      }
+    });
   });
 }
 
@@ -582,6 +603,180 @@ function renderCashflowChart() {
       </g>
     </svg>
   `;
+}
+
+// ==================== TAB 6: KNOWLEDGE BASE BLOG ====================
+function initKbBlogTab() {
+  if (!kbBlog) return;
+
+  const searchInput = document.getElementById('kb-search-input');
+  searchInput.addEventListener('input', e => {
+    state.kbQuery = e.target.value.trim().toLowerCase();
+    renderKbArticleGrid();
+  });
+
+  document.getElementById('kb-back-btn').addEventListener('click', () => {
+    closeKbArticle();
+  });
+
+  renderKbCategoryPills();
+  renderKbArticleGrid();
+}
+
+function renderKbCategoryPills() {
+  const container = document.getElementById('kb-category-pills');
+  const counts = { all: kbBlog.articles.length };
+  kbBlog.articles.forEach(a => {
+    counts[a.category] = (counts[a.category] || 0) + 1;
+  });
+
+  container.innerHTML = kbBlog.categories.map(cat => `
+    <button type="button" class="kb-pill ${state.kbCategory === cat.id ? 'active' : ''}" data-cat="${cat.id}">
+      ${cat.label} (${counts[cat.id] || 0})
+    </button>
+  `).join('');
+
+  container.querySelectorAll('.kb-pill').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.kbCategory = btn.dataset.cat;
+      container.querySelectorAll('.kb-pill').forEach(b => b.classList.toggle('active', b.dataset.cat === state.kbCategory));
+      renderKbArticleGrid();
+    });
+  });
+}
+
+function getFilteredKbArticles() {
+  return kbBlog.articles.filter(a => {
+    if (state.kbCategory !== 'all' && a.category !== state.kbCategory) return false;
+    if (!state.kbQuery) return true;
+    const haystack = `${a.title} ${a.summary} ${a.categoryLabel} ${(a.tags || []).join(' ')}`.toLowerCase();
+    return haystack.includes(state.kbQuery) || a.html.toLowerCase().includes(state.kbQuery);
+  });
+}
+
+function renderKbArticleGrid() {
+  const list = getFilteredKbArticles();
+  const countEl = document.getElementById('kb-result-count');
+  countEl.textContent = `แสดง ${list.length} จาก ${kbBlog.articles.length} บทความ`;
+
+  const grid = document.getElementById('kb-articles-grid');
+  if (list.length === 0) {
+    grid.innerHTML = `<div class="kb-empty">ไม่พบบทความที่ตรงกับคำค้น "${state.kbQuery}" ลองเปลี่ยนคำค้นหรือเลือกหมวดหมู่ "ทั้งหมด"</div>`;
+    return;
+  }
+
+  grid.innerHTML = list.map(a => `
+    <article class="kb-card ${a.featured ? 'is-featured' : ''}" data-slug="${a.slug}" tabindex="0" role="button" aria-label="อ่านบทความ ${a.title}">
+      <div class="kb-card-top">
+        <span class="kb-cat-badge" data-cat="${a.category}">${a.categoryLabel}</span>
+        <span class="kb-read-time tabular">อ่าน ~${a.readMinutes} นาที</span>
+      </div>
+      <h2 class="kb-card-title">${a.title}</h2>
+      <p class="kb-card-summary">${a.summary}</p>
+      <div class="kb-card-tags">
+        ${(a.tags || []).slice(0, 4).map(t => `<span class="kb-tag">#${t}</span>`).join('')}
+      </div>
+      <div class="kb-card-cta">
+        <span>${a.readTag || 'อ่านฉบับเต็ม'}</span>
+        <span>อ่านบทความ →</span>
+      </div>
+    </article>
+  `).join('');
+
+  grid.querySelectorAll('.kb-card').forEach(card => {
+    const open = () => openKbArticle(card.dataset.slug, true);
+    card.addEventListener('click', open);
+    card.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        open();
+      }
+    });
+  });
+}
+
+function openKbArticle(slug, updateHash = true) {
+  const idx = kbBlog.articles.findIndex(a => a.slug === slug);
+  if (idx === -1) return;
+  const article = kbBlog.articles[idx];
+  state.kbArticleSlug = slug;
+
+  document.getElementById('kb-list-view').classList.add('is-hidden');
+  document.getElementById('kb-reader-view').classList.remove('is-hidden');
+
+  document.getElementById('kb-reader-meta-top').innerHTML = `
+    <span class="kb-cat-badge" data-cat="${article.category}">${article.categoryLabel}</span>
+    <span style="margin-left:10px">อ่าน ~${article.readMinutes} นาที</span>
+  `;
+
+  document.getElementById('kb-reader-header').innerHTML = `
+    <span class="kb-eyebrow">${article.readTag || 'KNOWLEDGE BASE'}</span>
+    <h1>${article.title}</h1>
+    <p class="kb-article-lead">${article.summary}</p>
+    <div class="kb-card-tags">
+      ${(article.tags || []).map(t => `<span class="kb-tag">#${t}</span>`).join('')}
+    </div>
+  `;
+
+  document.getElementById('kb-reader-body').innerHTML = article.html;
+
+  const tocEl = document.getElementById('kb-reader-toc');
+  const tocAside = tocEl.closest('.kb-toc-aside');
+  if (article.toc && article.toc.length > 0) {
+    tocAside.classList.remove('is-hidden');
+    tocEl.innerHTML = article.toc.map(item => `
+      <a class="kb-toc-link" href="#${item.id}" data-target="${item.id}">${item.text}</a>
+    `).join('');
+    tocEl.querySelectorAll('.kb-toc-link').forEach(link => {
+      link.addEventListener('click', e => {
+        e.preventDefault();
+        const target = document.getElementById(link.dataset.target);
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+  } else {
+    tocAside.classList.add('is-hidden');
+  }
+
+  const prev = kbBlog.articles[idx - 1];
+  const next = kbBlog.articles[idx + 1];
+  document.getElementById('kb-reader-nav').innerHTML = `
+    ${prev ? `<button type="button" class="kb-nav-card prev" data-slug="${prev.slug}"><div class="kb-nav-dir">← บทความก่อนหน้า</div><div class="kb-nav-title">${prev.title}</div></button>` : '<div></div>'}
+    ${next ? `<button type="button" class="kb-nav-card next" data-slug="${next.slug}"><div class="kb-nav-dir">บทความถัดไป →</div><div class="kb-nav-title">${next.title}</div></button>` : '<div></div>'}
+  `;
+  document.querySelectorAll('#kb-reader-nav .kb-nav-card').forEach(btn => {
+    btn.addEventListener('click', () => openKbArticle(btn.dataset.slug, true));
+  });
+
+  if (updateHash) {
+    history.pushState(null, '', `#kb/${slug}`);
+  }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function closeKbArticle(updateHash = true) {
+  state.kbArticleSlug = null;
+  document.getElementById('kb-reader-view').classList.add('is-hidden');
+  document.getElementById('kb-list-view').classList.remove('is-hidden');
+  if (updateHash) {
+    history.pushState(null, '', '#kb');
+  }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function syncRouteFromHash() {
+  const hash = location.hash.replace(/^#/, '');
+  if (!hash) return;
+  if (hash === 'kb') {
+    switchTab('kb');
+    closeKbArticle(false);
+  } else if (hash.startsWith('kb/')) {
+    const slug = hash.slice(3);
+    switchTab('kb');
+    openKbArticle(slug, false);
+  } else if (['map', 'roadmap', 'products', 'business', 'research'].includes(hash)) {
+    switchTab(hash);
+  }
 }
 
 init();

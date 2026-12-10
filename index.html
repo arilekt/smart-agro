@@ -34,6 +34,7 @@
         <button type="button" class="nav-btn" data-tab="products">ผลผลิต &amp; แปรรูป</button>
         <button type="button" class="nav-btn" data-tab="business">แผนธุรกิจ &amp; รายได้</button>
         <button type="button" class="nav-btn" data-tab="research">วิจัยพืช &amp; ขยายผล</button>
+        <button type="button" class="nav-btn" data-tab="kb">คลังความรู้</button>
       </nav>
     </div>
   </header>
@@ -471,6 +472,56 @@
             </thead>
             <tbody id="research-consult-body"></tbody>
           </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 6: KNOWLEDGE BASE BLOG ==================== -->
+  <section id="tab-kb" class="view-section">
+    <div class="container">
+      <!-- Blog Index View -->
+      <div id="kb-list-view">
+        <div class="kb-hero">
+          <div class="kb-hero-text">
+            <span class="kb-eyebrow">SMART AGRO KNOWLEDGE BASE</span>
+            <h1>คลังความรู้ &amp; กรณีศึกษาฉบับเต็ม</h1>
+            <p>รวมบทความเจาะลึก กรณีศึกษาโกโก้ไทย เครื่องจักรแปรรูป 220V วานิลลา กาแฟ Zero-Waste และมาตรฐานส่งออก — จัดหมวดหมู่ให้อ่านง่ายเหมือนนิตยสารเกษตร</p>
+          </div>
+          <div class="kb-search-box">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <input type="search" id="kb-search-input" placeholder="ค้นหาบทความ เช่น โกโก้, วานิลลา, เตาไร้ควัน, EUDR, น่าน..." aria-label="ค้นหาบทความในคลังความรู้" />
+          </div>
+        </div>
+
+        <div class="kb-filter-bar">
+          <div id="kb-category-pills" class="kb-pills" role="tablist" aria-label="หมวดหมู่บทความ"></div>
+          <div id="kb-result-count" class="kb-count tabular"></div>
+        </div>
+
+        <div id="kb-articles-grid" class="kb-grid"></div>
+      </div>
+
+      <!-- Blog Editorial Reader View -->
+      <div id="kb-reader-view" class="kb-reader-view is-hidden">
+        <div class="kb-reader-topbar">
+          <button type="button" id="kb-back-btn" class="kb-back-btn">← กลับหน้ารวมบทความ</button>
+          <div id="kb-reader-meta-top" class="kb-reader-meta-top"></div>
+        </div>
+
+        <div class="kb-reader-layout">
+          <aside class="kb-toc-aside" aria-label="สารบัญบทความ">
+            <div class="kb-toc-card">
+              <div class="kb-toc-title">สารบัญในบทความนี้</div>
+              <nav id="kb-reader-toc" class="kb-toc-links"></nav>
+            </div>
+          </aside>
+
+          <article class="kb-article-sheet">
+            <header id="kb-reader-header" class="kb-article-header"></header>
+            <div id="kb-reader-body" class="kb-prose"></div>
+            <footer id="kb-reader-nav" class="kb-reader-nav"></footer>
+          </article>
         </div>
       </div>
     </div>

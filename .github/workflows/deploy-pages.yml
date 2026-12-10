@@ -21,8 +21,10 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Validate JSON master & plan data
-        run: node scripts/validate-data.mjs
+      - name: Build KB blog data & validate JSON
+        run: |
+          node scripts/build-kb-blog.mjs
+          node scripts/validate-data.mjs
 
       - name: Setup Pages
         uses: actions/configure-pages@v5

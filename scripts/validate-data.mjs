@@ -16,6 +16,7 @@ const plan = readJson('data/agro-plan.json');
 const biz = readJson('data/business-plan.json');
 const research = readJson('data/research-dossier.json');
 const kb = readJson('data/kb-showcase.json');
+const kbBlog = readJson('data/kb-blog.json');
 
 if (!Array.isArray(master.pins) || master.pins.length !== 7) {
   throw new Error(`Expected 7 survey pins in site-master.json, got ${master.pins?.length}`);
@@ -37,7 +38,10 @@ for (const f of plan.features) {
 if (!Array.isArray(biz.cashflowTimeline) || !Array.isArray(biz.revenueStreams)) {
   throw new Error('Missing cashflowTimeline or revenueStreams in business-plan.json');
 }
+if (!Array.isArray(kbBlog.articles) || kbBlog.articles.length === 0) {
+  throw new Error('Missing articles in kb-blog.json');
+}
 
 console.log(
-  `VALIDATE_OK | master_objects=${master.objects.length} pins=${master.pins.length} plan_features=${plan.features.length} revenue_streams=${biz.revenueStreams.length}`
+  `VALIDATE_OK | master_objects=${master.objects.length} pins=${master.pins.length} plan_features=${plan.features.length} revenue_streams=${biz.revenueStreams.length} kb_articles=${kbBlog.articles.length}`
 );
