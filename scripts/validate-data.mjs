@@ -15,6 +15,7 @@ const master = readJson('data/site-master.json');
 const plan = readJson('data/agro-plan.json');
 const biz = readJson('data/business-plan.json');
 const research = readJson('data/research-dossier.json');
+const kb = readJson('data/kb-showcase.json');
 
 if (!Array.isArray(master.pins) || master.pins.length !== 7) {
   throw new Error(`Expected 7 survey pins in site-master.json, got ${master.pins?.length}`);

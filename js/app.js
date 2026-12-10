@@ -26,20 +26,23 @@ let master = null;
 let plan = null;
 let biz = null;
 let dossier = null;
+let kb = null;
 let geo = null;
 let map = null;
 
 async function init() {
-  const [mRes, pRes, bRes, rRes] = await Promise.all([
+  const [mRes, pRes, bRes, rRes, kRes] = await Promise.all([
     fetch('data/site-master.json'),
     fetch('data/agro-plan.json'),
     fetch('data/business-plan.json'),
-    fetch('data/research-dossier.json')
+    fetch('data/research-dossier.json'),
+    fetch('data/kb-showcase.json')
   ]);
   master = await mRes.json();
   plan = await pRes.json();
   biz = await bRes.json();
   dossier = await rRes.json();
+  kb = await kRes.json();
 
   geo = createGeo(master.calibration);
   map = new MapRenderer(document.getElementById('masterplan-svg'), master, geo, {
@@ -294,6 +297,25 @@ function renderRoadmapTab() {
       <div class="meta">แนวทาง: ${b.action}</div>
     </div>
   `).join('');
+
+  document.getElementById('trip-playbook-list').innerHTML = (kb.tripPlaybook || []).map((yr, idx) => `
+    <details class="deep-card" ${idx === 0 ? 'open' : ''}>
+      <summary>
+        <span>${yr.year}</span>
+        <span class="tag-pill tabular">${yr.budget}</span>
+      </summary>
+      <div class="deep-card-body">
+        <div class="trip-grid">
+          ${yr.trips.map(tr => `
+            <div class="trip-box">
+              <h4><span>${tr.when}</span><span class="tabular" style="color:var(--accent)">${tr.cost}</span></h4>
+              <ul>${tr.tasks.map(t => `<li>${t}</li>`).join('')}</ul>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    </details>
+  `).join('');
 }
 
 // ==================== TAB 3: PRODUCTS & SPECIES ====================
@@ -312,6 +334,41 @@ function renderProductsTab() {
       <p>${h.detail}</p>
       <div class="meta tabular">พื้นที่ประมาณ ${h.area}</div>
     </div>
+  `).join('');
+
+  document.getElementById('crop-playbooks-list').innerHTML = (kb.cropPlaybooks || []).map((cp, idx) => `
+    <details class="deep-card" ${idx < 3 ? 'open' : ''}>
+      <summary>
+        <span>${cp.name}</span>
+        <span class="tag-pill">${cp.phase}</span>
+      </summary>
+      <div class="deep-card-body">
+        <dl class="deep-kv">
+          <dt>ผลผลิต &amp; มูลค่า</dt><dd>${cp.yield}</dd>
+          <dt>การปลูก &amp; การดูแล</dt><dd>${cp.cultivation}</dd>
+          <dt>การแปรรูป</dt><dd>${cp.processing}</dd>
+          <dt>แหล่งความรู้ / ข้อควรระวัง</dt><dd>${cp.partner}</dd>
+        </dl>
+      </div>
+    </details>
+  `).join('');
+
+  document.getElementById('zerowaste-body').innerHTML = (kb.zeroWasteLoop || []).map(z => `
+    <tr>
+      <td><strong>${z.input}</strong></td>
+      <td>${z.process}</td>
+      <td style="color:var(--primary);font-weight:600">${z.output}</td>
+    </tr>
+  `).join('');
+
+  document.getElementById('machines-body').innerHTML = (kb.chocolateMachines || []).map(m => `
+    <tr>
+      <td><strong>${m.model}</strong></td>
+      <td>${m.capacity}</td>
+      <td class="tabular" style="white-space:nowrap">${m.power}</td>
+      <td class="tabular" style="font-weight:700;color:var(--primary);white-space:nowrap">${m.price}</td>
+      <td style="font-size:0.82rem;color:var(--fg-muted)">${m.note}</td>
+    </tr>
   `).join('');
 
   const tbody = document.getElementById('species-body');
@@ -386,6 +443,23 @@ function renderBusinessTab() {
     <div class="info-item">
       <h4>${a.topic}</h4>
       <p>${a.detail}</p>
+    </div>
+  `).join('');
+
+  document.getElementById('premium-skus-body').innerHTML = (kb.premiumSkus || []).map(s => `
+    <tr>
+      <td><strong>${s.sku}</strong></td>
+      <td class="tabular" style="font-weight:700;color:var(--primary);white-space:nowrap">${s.valuePerKg}</td>
+      <td style="white-space:nowrap">${s.shelfLife}</td>
+      <td>${s.logistics}</td>
+      <td style="font-size:0.82rem;color:var(--fg-muted)">${s.target}</td>
+    </tr>
+  `).join('');
+
+  document.getElementById('cert-infra-grid').innerHTML = (kb.certAndInfraRules || []).map(c => `
+    <div class="info-item">
+      <h4>${c.topic}</h4>
+      <p>${c.detail}</p>
     </div>
   `).join('');
 

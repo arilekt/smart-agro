@@ -576,6 +576,68 @@ table.exec-table tbody tr:hover { background: #faf9f6; }
   margin-top: 12px;
 }
 
+/* Deep-Dive Accordion & Trip Playbook */
+.playbook-list { display: grid; gap: 12px; }
+
+details.deep-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+details.deep-card[open] {
+  background: var(--surface);
+  border-color: var(--primary-border);
+}
+
+details.deep-card summary {
+  padding: 14px 16px;
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-weight: 700;
+  color: var(--fg);
+}
+
+details.deep-card summary::-webkit-details-marker { display: none; }
+details.deep-card summary:hover { background: var(--surface-warm); }
+
+.deep-card-body {
+  padding: 0 16px 16px;
+  border-top: 1px solid var(--border);
+  display: grid;
+  gap: 10px;
+  padding-top: 14px;
+  font-size: 0.85rem;
+}
+
+.deep-kv {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 8px 14px;
+}
+.deep-kv dt { font-weight: 700; color: var(--primary); }
+.deep-kv dd { color: var(--fg-muted); }
+
+.trip-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+.trip-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+}
+.trip-box h4 { font-size: 0.9rem; font-weight: 700; color: var(--primary); margin-bottom: 8px; display: flex; justify-content: space-between; gap: 8px; }
+.trip-box ul { padding-left: 18px; font-size: 0.83rem; color: var(--fg-muted); display: grid; gap: 5px; }
+
+@media (max-width: 720px) {
+  .deep-kv { grid-template-columns: 1fr; gap: 2px; }
+}
+
 /* Chart Container */
 .chart-wrap {
   width: 100%;
