@@ -32,7 +32,7 @@
         <button type="button" class="nav-btn active" data-tab="map">แผนผังโครงการ</button>
         <button type="button" class="nav-btn" data-tab="roadmap">แผนงาน &amp; งบประมาณ</button>
         <button type="button" class="nav-btn" data-tab="products">ผลผลิต &amp; แปรรูป</button>
-        <button type="button" class="nav-btn" data-tab="business">แผนธุรกิจ &amp; รายได้</button>
+        <button type="button" class="nav-btn" data-tab="business">งบลงทุน &amp; จุดคุ้มทุน</button>
         <button type="button" class="nav-btn" data-tab="research">วิจัยพืช &amp; ขยายผล</button>
         <button type="button" class="nav-btn" data-tab="kb">คลังความรู้</button>
       </nav>
@@ -100,10 +100,10 @@
         <span class="legend-item"><span class="swatch" style="background:#84cc16"></span>พื้นที่เลี้ยงวัวกลางแปลง (12 ปี)</span>
         <span class="legend-item"><span class="swatch" style="background:#7c3aed"></span>โซนโรงเรือน / แปรรูป (~1 ไร่)</span>
         <span class="legend-item"><span class="swatch round" style="background:#14532d"></span>ต้นไม้ใหญ่เดิม 7 ต้น</span>
-        <span class="legend-item"><span class="swatch round" style="background:#16a34a"></span>ไผ่ &amp; ไม้ป่าเศรษฐกิจ (ปี 2)</span>
-        <span class="legend-item"><span class="swatch round" style="background:#0ea5e9"></span>มะพร้าวกะทิ &amp; น้ำหอม (ปี 3)</span>
-        <span class="legend-item"><span class="swatch round" style="background:#a855f7"></span>อะโวคาโด &amp; แมคคาเดเมีย (ปี 3)</span>
-        <span class="legend-item"><span class="swatch round" style="background:#78350f"></span>โกโก้ &amp; กาแฟ (ปี 12–15)</span>
+        <span class="legend-item"><span class="swatch round" style="background:#16a34a"></span>หญ้าแฝก &amp; สวนป่าโครงสร้าง (ปี 2–3)</span>
+        <span class="legend-item"><span class="swatch round" style="background:#0ea5e9"></span>มะพร้าวกะทิ &amp; น้ำหอม (ปี 10)</span>
+        <span class="legend-item"><span class="swatch round" style="background:#a855f7"></span>อะโวคาโด &amp; หิมพานต์ (ปี 10)</span>
+        <span class="legend-item"><span class="swatch round" style="background:#78350f"></span>โกโก้ &amp; กาแฟ (ปี 11–15)</span>
       </div>
     </div>
   </section>
@@ -119,10 +119,10 @@
       </div>
 
       <div class="kpi-strip">
-        <div class="kpi-tile"><div class="label">ขนาดแปลงหลัก</div><div class="val tabular">7 ไร่ 2 งาน 24 ตร.ว.</div><div class="sub">12,096 ตร.ม. + แปลงสำรอง 8 ไร่</div></div>
-        <div class="kpi-tile"><div class="label">งบประมาณ 3 ปีแรก</div><div class="val tabular">150,000 บาท</div><div class="sub">กระจายปีละ 45,000–55,000 บาท</div></div>
-        <div class="kpi-tile"><div class="label">ภาระงานพี่ชาย</div><div class="val">0%</div><div class="sub">ปล่อยวัวตรงกลางได้ 12 ปี ไม่ต้องรดน้ำ</div></div>
-        <div class="kpi-tile"><div class="label">เป้าหมายเกษียณ</div><div class="val tabular">พ.ศ. 2585</div><div class="sub">ปลูกรอล่วงหน้า 15 ปีเต็ม</div></div>
+        <div class="kpi-tile"><div class="label">ขนาดแปลงหลัก</div><div class="val tabular">7 ไร่ 2 งาน 24 ตร.ว.</div><div class="sub">12,096 ตร.ม. + แปลงสำรอง 8+7 ไร่</div></div>
+        <div class="kpi-tile"><div class="label">งบประมาณ 3 ปีแรก</div><div class="val tabular">110,000 บาท</div><div class="sub">งานดิน รั้ว คอกกันวัว สวนป่า &amp; หญ้าแฝก</div></div>
+        <div class="kpi-tile"><div class="label">ภาระงานพี่ชาย</div><div class="val">0%</div><div class="sub">ปล่อยวัวตรงกลาง 10 ปี ไม่มีไม้ผล/ไผ่</div></div>
+        <div class="kpi-tile"><div class="label">ลงไม้ผล &amp; พืชเศรษฐกิจ</div><div class="val tabular">ปีที่ 10–12</div><div class="sub">5 ปีก่อนเกษียณ พร้อมระบบน้ำโซลาร์</div></div>
       </div>
 
       <div class="phase-timeline" id="phase-timeline"></div>
@@ -131,11 +131,11 @@
         <div class="surface-block">
           <div class="block-head">
             <h2>สัดส่วนงบประมาณ 3 ปีแรก</h2>
-            <span class="tabular">รวม 150,000 บาท</span>
+            <span class="tabular">รวม 110,000 บาท</span>
           </div>
           <div id="budget-bars"></div>
           <div class="notice-box">
-            <strong>ข้อควรระวังระดับดินฝั่งติดสถานีอนามัย:</strong> สถานีอนามัยบ้านตาลถมดินสูง +2.0 ม. จึงต้องขุดร่องดักน้ำลึก 60–80 ซม. ระบายออกฝั่งซ้าย ปลูกไผ่ยึดตลิ่ง และกันพื้นที่มุมถนน 1 ไร่ทำโซนโรงเรือน/ลานตากแทนการปลูกไม้ผลที่รากเน่าง่าย
+            <strong>ข้อควรระวังระดับดินฝั่งติดสถานีอนามัย:</strong> สถานีอนามัยบ้านตาลถมดินสูง +2.0 ม. จึงต้องขุดร่องดักน้ำลึก 60–80 ซม. ระบายออกฝั่งซ้าย ปลูก<strong>หญ้าแฝก</strong>ยึดตลิ่ง (แทนไผ่ ไม่ลาม) และกันพื้นที่มุมถนน 1 ไร่ทำโซนโรงเรือน/ลานตากแทนการปลูกไม้ผลที่รากเน่าง่าย
           </div>
         </div>
 
@@ -156,7 +156,7 @@
       <div class="surface-block">
         <div class="block-head">
           <h2>งบประมาณจริงตลอดโครงการ 15 ปี (อ้างอิงราคาตลาดไทย • กรอบ 1,000,000 บาท)</h2>
-          <span class="tabular">ลงทุนจริง ~930,000 บาท + สำรอง 70,000 บาท</span>
+          <span class="tabular">ลงทุน &amp; ค่าดูแลจริง 950,000 บาท + สำรอง 50,000 บาท</span>
         </div>
         <div class="table-wrap">
           <table class="exec-table">
@@ -295,8 +295,8 @@
     <div class="container">
       <div class="section-intro">
         <div>
-          <h1>แผนดำเนินธุรกิจ &amp; คาดการณ์รายได้ 15 ปี</h1>
-          <p>โมเดลธุรกิจเกษตรประณีตต้นทุนต่ำในช่วง 12 ปีแรก และสร้างกระแสเงินสดจากการแปรรูปตรงสู่ผู้บริโภคในวัยเกษียณ</p>
+          <h1>งบลงทุนจริง 15 ปี, Startup Burn Rate &amp; จุดคุ้มทุน (Fact-Based)</h1>
+          <p>วางแผนการเงินบนความจริงไม่ปั้นตัวเลขรายได้ในฝัน: ตั้งสมมติฐานรายได้ 0 บาทตลอด 12 ปีแรก และเผื่องบ R&amp;D/ลองผิดลองถูกช่วงปีที่ 13–15 เหมือน Startup ก่อนขยายสเกล</p>
         </div>
       </div>
 
@@ -304,8 +304,8 @@
 
       <div class="surface-block">
         <div class="block-head">
-          <h2>ประมาณการเงินลงทุนและรายได้รายช่วงเวลา (พ.ศ. 2570–2585+)</h2>
-          <span>หน่วย: บาท/ปี (กรณีฐาน)</span>
+          <h2>กระแสเงินสดจ่ายจริงรายช่วงเวลา: Capex vs Opex/R&amp;D Burn (พ.ศ. 2570–2585)</h2>
+          <span>หน่วย: บาท (สมมติฐานรายได้ปีที่ 1–15 = 0 บาทเพื่อเตรียมเงินสดจริง)</span>
         </div>
         <div class="chart-wrap" id="cashflow-chart"></div>
         <p class="disclaimer-note" id="biz-disclaimer"></p>
@@ -313,17 +313,18 @@
 
       <div class="surface-block">
         <div class="block-head">
-          <h2>โครงสร้างรายได้คาดการณ์แยกตามกลุ่มผลผลิต (เฟสเกษียณปีที่ 15+)</h2>
-          <span>เน้นแปรรูปเพิ่มมูลค่าแทนการขายวัตถุดิบดิบ</span>
+          <h2>ตารางคำนวณจุดคุ้มทุนขั้นต่ำหลังเกษียณ (Break-Even ต่อค่าใช้จ่ายในสวน ~8,000 บ./เดือน)</h2>
+          <span>วัดจากความจริงว่าต้องขายได้กี่ชิ้น/กก. ถึงจะไม่เข้าเนื้อ ไม่ใช่การเดาเป้ารายได้</span>
         </div>
         <div class="table-wrap">
           <table class="exec-table">
             <thead>
               <tr>
-                <th>กลุ่มผลิตภัณฑ์ / แหล่งวัตถุดิบ</th>
-                <th>ผลผลิตคาดการณ์ต่อปี</th>
-                <th>กลยุทธ์เพิ่มมูลค่า</th>
-                <th style="text-align:right">รายได้คาดการณ์ (ฐาน)</th>
+                <th>กลุ่มสินค้าทดลอง</th>
+                <th>ราคาตลาดอ้างอิง</th>
+                <th>กำไรขั้นต้นโดยประมาณ</th>
+                <th>ปริมาณขายเพื่อคุ้ม 8,000 บ./เดือน</th>
+                <th>ข้อเท็จจริงหน้างาน / ความเสี่ยง</th>
               </tr>
             </thead>
             <tbody id="revenue-streams-body"></tbody>
@@ -334,8 +335,8 @@
       <div class="two-col">
         <div class="surface-block">
           <div class="block-head">
-            <h2>แผนการตลาดและช่องทางจำหน่าย</h2>
-            <span>Direct-to-Consumer + Farm Café</span>
+            <h2>แนวทางทดลองตลาดจริง (ไม่พึ่งกำลังซื้อต่างจังหวัด)</h2>
+            <span>Lean Online D2C + B2B</span>
           </div>
           <div class="card-grid-2" id="marketing-grid"></div>
         </div>

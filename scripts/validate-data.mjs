@@ -35,13 +35,13 @@ for (const f of plan.features) {
     throw new Error(`Unknown domain "${f.domain}" on feature "${f.id}"`);
   }
 }
-if (!Array.isArray(biz.cashflowTimeline) || !Array.isArray(biz.revenueStreams)) {
-  throw new Error('Missing cashflowTimeline or revenueStreams in business-plan.json');
+if (!Array.isArray(biz.cashflowTimeline) || !Array.isArray(biz.breakEvenScenarios)) {
+  throw new Error('Missing cashflowTimeline or breakEvenScenarios in business-plan.json');
 }
 if (!Array.isArray(kbBlog.articles) || kbBlog.articles.length === 0) {
   throw new Error('Missing articles in kb-blog.json');
 }
 
 console.log(
-  `VALIDATE_OK | master_objects=${master.objects.length} pins=${master.pins.length} plan_features=${plan.features.length} revenue_streams=${biz.revenueStreams.length} kb_articles=${kbBlog.articles.length}`
+  `VALIDATE_OK | master_objects=${master.objects.length} pins=${master.pins.length} plan_features=${plan.features.length} breakeven_rows=${biz.breakEvenScenarios.length} kb_articles=${kbBlog.articles.length}`
 );

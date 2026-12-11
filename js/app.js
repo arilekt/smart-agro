@@ -274,13 +274,14 @@ function renderRoadmapTab() {
 
   const totalBudget = plan.budgetItems.reduce((s, b) => s + b.amount, 0);
   const barsEl = document.getElementById('budget-bars');
-  barsEl.innerHTML = [1, 2, 3].map(pid => {
+  const starterPhaseIds = [...new Set(plan.budgetItems.map(b => b.phase))];
+  barsEl.innerHTML = starterPhaseIds.map(pid => {
     const ph = plan.phases.find(p => p.id === pid);
     const sum = plan.budgetItems.filter(b => b.phase === pid).reduce((s, x) => s + x.amount, 0);
     const pct = Math.round((sum / totalBudget) * 100);
     return `
       <div class="budget-row">
-        <div class="budget-head"><span>${ph.label} — ${ph.short}</span><span class="tabular">${sum.toLocaleString()} บาท (${pct}%)</span></div>
+        <div class="budget-head"><span>${ph ? `${ph.label} — ${ph.short}` : `ปีที่ ${pid}`}</span><span class="tabular">${sum.toLocaleString()} บาท (${pct}%)</span></div>
         <div class="bar-bg"><div class="bar-val" style="width:${pct}%"></div></div>
       </div>
     `;
@@ -306,7 +307,7 @@ function renderRoadmapTab() {
     </tr>
   `).join('') + `
     <tr style="background:var(--primary-soft)">
-      <td colspan="3"><strong>รวมกรอบงบประมาณทั้งโครงการ 15 ปี (ยังไม่หักรายได้ระหว่างทางปีที่ 5–14)</strong></td>
+      <td colspan="3"><strong>รวมกรอบงบประมาณทั้งโครงการ 15 ปี (ตั้งสมมติฐานรายได้ปีที่ 1–15 = 0 บาท)</strong></td>
       <td class="tabular" style="text-align:right;font-weight:700;color:var(--primary)">${total15.toLocaleString()} บาท</td>
     </tr>
   `;
@@ -435,23 +436,15 @@ function renderBusinessTab() {
 
   renderCashflowChart();
 
-  const totalRev = biz.revenueStreams.reduce((s, r) => s + r.annualRevenueBase, 0);
-  document.getElementById('revenue-streams-body').innerHTML = biz.revenueStreams.map(r => {
-    const share = Math.round((r.annualRevenueBase / totalRev) * 100);
-    return `
-      <tr>
-        <td><strong>${r.product}</strong><div style="font-size:0.78rem;color:var(--fg-muted)">${r.source}</div></td>
-        <td>${r.yieldEstimate}</td>
-        <td>${r.pricing}</td>
-        <td class="tabular" style="text-align:right;font-weight:700;color:var(--primary);white-space:nowrap">~${r.annualRevenueBase.toLocaleString()} บ./ปี <span style="font-weight:500;color:var(--fg-muted)">(${share}%)</span></td>
-      </tr>
-    `;
-  }).join('') + `
-    <tr style="background:var(--primary-soft)">
-      <td colspan="3"><strong>รวมประมาณการรายได้ต่อปี (กรณีฐาน • เฟสเกษียณปีที่ 15+)</strong></td>
-      <td class="tabular" style="text-align:right;font-weight:700;color:var(--primary)">~${totalRev.toLocaleString()} บาท/ปี</td>
+  document.getElementById('revenue-streams-body').innerHTML = (biz.breakEvenScenarios || []).map(r => `
+    <tr>
+      <td><strong>${r.product}</strong></td>
+      <td class="tabular" style="white-space:nowrap">${r.marketPriceRef}</td>
+      <td>${r.estGrossMargin}</td>
+      <td style="font-weight:700;color:var(--primary)">${r.volumeToCover8kMonth}</td>
+      <td style="font-size:0.82rem;color:var(--fg-muted)">${r.realityNote}</td>
     </tr>
-  `;
+  `).join('');
 
   document.getElementById('marketing-grid').innerHTML = biz.marketingStrategy.map(m => `
     <div class="info-item">
@@ -549,57 +542,72 @@ function renderResearchTab() {
 
 function renderCashflowChart() {
   const data = biz.cashflowTimeline;
-  const W = 760, H = 290;
-  const pad = { top: 28, right: 24, bottom: 56, left: 68 };
+  const W = 780, H = 300;
+  const pad = { top: 34, right: 28, bottom: 56, left: 68 };
   const plotW = W - pad.left - pad.right;
   const plotH = H - pad.top - pad.bottom;
-  const maxVal = 700000;
+  const maxVal = 400000;
+  const maxCum = 1000000;
 
   const yPos = v => pad.top + plotH - (v / maxVal) * plotH;
+  const yCum = v => pad.top + plotH - (v / maxCum) * plotH;
   const groupW = plotW / data.length;
 
   let gridSvg = '';
-  for (let v = 0; v <= 600000; v += 200000) {
+  for (let v = 0; v <= 400000; v += 100000) {
     const y = yPos(v);
     gridSvg += `<line x1="${pad.left}" y1="${y}" x2="${W - pad.right}" y2="${y}" stroke="#e4e1d8" stroke-dasharray="3 3" />`;
     gridSvg += `<text x="${pad.left - 10}" y="${y + 4}" text-anchor="end" font-size="11" fill="#57534e">${v === 0 ? '0' : (v / 1000) + 'k'}</text>`;
   }
 
   let barsSvg = '';
+  let cum = 0;
+  const cumPoints = [];
   data.forEach((d, i) => {
     const cx = pad.left + i * groupW + groupW / 2;
-    const cost = d.capex + d.opex;
-    const bw = 28;
-    const costH = (cost / maxVal) * plotH;
-    const revH = (d.revenue / maxVal) * plotH;
+    const bw = 24;
+    const capexH = (d.capex / maxVal) * plotH;
+    const opexH = (d.opex / maxVal) * plotH;
+    cum += d.capex + d.opex;
+    cumPoints.push({ x: cx, y: yCum(cum), val: cum });
 
-    // Cost bar (warm terracotta)
-    barsSvg += `<rect x="${cx - bw - 3}" y="${yPos(cost)}" width="${bw}" height="${Math.max(2, costH)}" rx="4" fill="#b45309" opacity="0.82" />`;
-    if (cost > 0) {
-      barsSvg += `<text x="${cx - bw / 2 - 3}" y="${yPos(cost) - 6}" text-anchor="middle" font-size="10.5" font-weight="600" fill="#92400e">${Math.round(cost / 1000)}k</text>`;
+    // Capex bar (forest green)
+    barsSvg += `<rect x="${cx - bw - 2}" y="${yPos(d.capex)}" width="${bw}" height="${Math.max(2, capexH)}" rx="4" fill="#1b4332" />`;
+    if (d.capex > 0) {
+      barsSvg += `<text x="${cx - bw / 2 - 2}" y="${yPos(d.capex) - 6}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1b4332">${Math.round(d.capex / 1000)}k</text>`;
     }
 
-    // Revenue bar (forest green)
-    barsSvg += `<rect x="${cx + 3}" y="${yPos(d.revenue)}" width="${bw}" height="${Math.max(2, revH)}" rx="4" fill="#1b4332" />`;
-    if (d.revenue > 0) {
-      barsSvg += `<text x="${cx + bw / 2 + 3}" y="${yPos(d.revenue) - 6}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1b4332">${Math.round(d.revenue / 1000)}k</text>`;
+    // Opex / R&D Burn bar (warm ochre)
+    barsSvg += `<rect x="${cx + 2}" y="${yPos(d.opex)}" width="${bw}" height="${Math.max(2, opexH)}" rx="4" fill="#b45309" opacity="0.88" />`;
+    if (d.opex > 0) {
+      barsSvg += `<text x="${cx + bw / 2 + 2}" y="${yPos(d.opex) - 6}" text-anchor="middle" font-size="10.5" font-weight="600" fill="#92400e">${Math.round(d.opex / 1000)}k</text>`;
     }
 
     // Labels
-    barsSvg += `<text x="${cx}" y="${H - 30}" text-anchor="middle" font-size="12" font-weight="700" fill="#1c1917">${d.period}</text>`;
+    barsSvg += `<text x="${cx}" y="${H - 30}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1c1917">${d.period}</text>`;
     barsSvg += `<text x="${cx}" y="${H - 14}" text-anchor="middle" font-size="10.5" fill="#57534e">${d.yearsBE}</text>`;
   });
 
+  const linePath = cumPoints.map((p, idx) => `${idx === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+  const dotsSvg = cumPoints.map(p => `
+    <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="#b91c1c" stroke="#fff" stroke-width="1.5" />
+    <text x="${p.x.toFixed(1)}" y="${(p.y - 8).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" fill="#b91c1c">สะสม ${Math.round(p.val / 1000)}k</text>
+  `).join('');
+
   document.getElementById('cashflow-chart').innerHTML = `
-    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="กราฟคาดการณ์เงินลงทุนและรายได้ตลอด 15 ปี">
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="กราฟงบลงทุน Capex ค่าดูแล/R&D Burn และยอดใช้จ่ายสะสม 15 ปี">
       ${gridSvg}
       <line x1="${pad.left}" y1="${pad.top + plotH}" x2="${W - pad.right}" y2="${pad.top + plotH}" stroke="#a8a29e" />
       ${barsSvg}
-      <g transform="translate(${pad.left}, 10)">
-        <rect x="0" y="-6" width="11" height="11" rx="2" fill="#b45309" opacity="0.82" />
-        <text x="16" y="4" font-size="11.5" fill="#57534e">งบลงทุน &amp; ค่าดูแล (บาท)</text>
-        <rect x="175" y="-6" width="11" height="11" rx="2" fill="#1b4332" />
-        <text x="191" y="4" font-size="11.5" fill="#57534e">ประมาณการรายได้ต่อปี (บาท)</text>
+      <path d="${linePath}" fill="none" stroke="#b91c1c" stroke-width="2.2" stroke-dasharray="5 3" />
+      ${dotsSvg}
+      <g transform="translate(${pad.left}, 12)">
+        <rect x="0" y="-6" width="11" height="11" rx="2" fill="#1b4332" />
+        <text x="16" y="4" font-size="11.5" fill="#57534e">งบลงทุนโครงสร้าง (Capex)</text>
+        <rect x="175" y="-6" width="11" height="11" rx="2" fill="#b45309" opacity="0.88" />
+        <text x="191" y="4" font-size="11.5" fill="#57534e">ค่าดูแล &amp; งบเผา R&amp;D (Opex/Burn)</text>
+        <line x1="395" y1="0" x2="418" y2="0" stroke="#b91c1c" stroke-width="2.2" stroke-dasharray="5 3" />
+        <text x="424" y="4" font-size="11.5" fill="#b91c1c">ยอดใช้จ่ายสะสม (สเกล 1M)</text>
       </g>
     </svg>
   `;
