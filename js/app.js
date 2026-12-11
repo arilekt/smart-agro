@@ -22,7 +22,8 @@ const state = {
   selectedContext: null,
   kbCategory: 'all',
   kbQuery: '',
-  kbArticleSlug: null
+  kbArticleSlug: null,
+  roiScenario: 'base'
 };
 
 let master = null;
@@ -435,6 +436,7 @@ function renderBusinessTab() {
   `).join('');
 
   renderCashflowChart();
+  renderRoiSection();
 
   document.getElementById('revenue-streams-body').innerHTML = (biz.breakEvenScenarios || []).map(r => `
     <tr>
@@ -542,8 +544,8 @@ function renderResearchTab() {
 
 function renderCashflowChart() {
   const data = biz.cashflowTimeline;
-  const W = 780, H = 300;
-  const pad = { top: 34, right: 28, bottom: 56, left: 68 };
+  const W = 800, H = 315;
+  const pad = { top: 42, right: 64, bottom: 56, left: 62 };
   const plotW = W - pad.left - pad.right;
   const plotH = H - pad.top - pad.bottom;
   const maxVal = 400000;
@@ -557,7 +559,11 @@ function renderCashflowChart() {
   for (let v = 0; v <= 400000; v += 100000) {
     const y = yPos(v);
     gridSvg += `<line x1="${pad.left}" y1="${y}" x2="${W - pad.right}" y2="${y}" stroke="#e4e1d8" stroke-dasharray="3 3" />`;
-    gridSvg += `<text x="${pad.left - 10}" y="${y + 4}" text-anchor="end" font-size="11" fill="#57534e">${v === 0 ? '0' : (v / 1000) + 'k'}</text>`;
+    gridSvg += `<text x="${pad.left - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="#57534e">${v === 0 ? '0' : (v / 1000) + 'k'}</text>`;
+  }
+  for (let c = 0; c <= 1000000; c += 250000) {
+    const y = yCum(c);
+    gridSvg += `<text x="${W - pad.right + 8}" y="${y + 4}" text-anchor="start" font-size="10.5" fill="#b91c1c">${c === 0 ? '0' : (c / 1000) + 'k'}</text>`;
   }
 
   let barsSvg = '';
@@ -569,18 +575,19 @@ function renderCashflowChart() {
     const capexH = (d.capex / maxVal) * plotH;
     const opexH = (d.opex / maxVal) * plotH;
     cum += d.capex + d.opex;
-    cumPoints.push({ x: cx, y: yCum(cum), val: cum });
+    const topBarY = Math.min(d.capex > 0 ? yPos(d.capex) : pad.top + plotH, d.opex > 0 ? yPos(d.opex) : pad.top + plotH);
+    cumPoints.push({ x: cx, y: yCum(cum), val: cum, topBarY });
 
     // Capex bar (forest green)
-    barsSvg += `<rect x="${cx - bw - 2}" y="${yPos(d.capex)}" width="${bw}" height="${Math.max(2, capexH)}" rx="4" fill="#1b4332" />`;
     if (d.capex > 0) {
-      barsSvg += `<text x="${cx - bw / 2 - 2}" y="${yPos(d.capex) - 6}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1b4332">${Math.round(d.capex / 1000)}k</text>`;
+      barsSvg += `<rect x="${cx - bw - 3}" y="${yPos(d.capex)}" width="${bw}" height="${Math.max(3, capexH)}" rx="4" fill="#1b4332" />`;
+      barsSvg += `<text x="${cx - bw / 2 - 3}" y="${yPos(d.capex) - 6}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1b4332">${Math.round(d.capex / 1000)}k</text>`;
     }
 
     // Opex / R&D Burn bar (warm ochre)
-    barsSvg += `<rect x="${cx + 2}" y="${yPos(d.opex)}" width="${bw}" height="${Math.max(2, opexH)}" rx="4" fill="#b45309" opacity="0.88" />`;
     if (d.opex > 0) {
-      barsSvg += `<text x="${cx + bw / 2 + 2}" y="${yPos(d.opex) - 6}" text-anchor="middle" font-size="10.5" font-weight="600" fill="#92400e">${Math.round(d.opex / 1000)}k</text>`;
+      barsSvg += `<rect x="${cx + 3}" y="${yPos(d.opex)}" width="${bw}" height="${Math.max(3, opexH)}" rx="4" fill="#b45309" opacity="0.88" />`;
+      barsSvg += `<text x="${cx + bw / 2 + 3}" y="${yPos(d.opex) - 6}" text-anchor="middle" font-size="10.5" font-weight="600" fill="#92400e">${Math.round(d.opex / 1000)}k</text>`;
     }
 
     // Labels
@@ -589,10 +596,19 @@ function renderCashflowChart() {
   });
 
   const linePath = cumPoints.map((p, idx) => `${idx === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
-  const dotsSvg = cumPoints.map(p => `
-    <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="#b91c1c" stroke="#fff" stroke-width="1.5" />
-    <text x="${p.x.toFixed(1)}" y="${(p.y - 8).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" fill="#b91c1c">สะสม ${Math.round(p.val / 1000)}k</text>
-  `).join('');
+  const dotsSvg = cumPoints.map(p => {
+    // Avoid collision with bar labels by placing red badge cleanly above dot (or higher if close to bar top)
+    let labelY = p.y - 11;
+    if (Math.abs(labelY - (p.topBarY - 6)) < 16) {
+      labelY = Math.min(labelY, p.topBarY - 22);
+    }
+    labelY = Math.max(pad.top + 8, labelY);
+    return `
+      <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.2" fill="#b91c1c" stroke="#fff" stroke-width="1.5" />
+      <rect x="${(p.x - 24).toFixed(1)}" y="${(labelY - 10).toFixed(1)}" width="48" height="14" rx="4" fill="#fef2f2" stroke="#fecaca" stroke-width="0.8" />
+      <text x="${p.x.toFixed(1)}" y="${labelY.toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#b91c1c">${Math.round(p.val / 1000)}k</text>
+    `;
+  }).join('');
 
   document.getElementById('cashflow-chart').innerHTML = `
     <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="กราฟงบลงทุน Capex ค่าดูแล/R&D Burn และยอดใช้จ่ายสะสม 15 ปี">
@@ -601,16 +617,113 @@ function renderCashflowChart() {
       ${barsSvg}
       <path d="${linePath}" fill="none" stroke="#b91c1c" stroke-width="2.2" stroke-dasharray="5 3" />
       ${dotsSvg}
-      <g transform="translate(${pad.left}, 12)">
+      <g transform="translate(${pad.left}, 14)">
         <rect x="0" y="-6" width="11" height="11" rx="2" fill="#1b4332" />
         <text x="16" y="4" font-size="11.5" fill="#57534e">งบลงทุนโครงสร้าง (Capex)</text>
-        <rect x="175" y="-6" width="11" height="11" rx="2" fill="#b45309" opacity="0.88" />
-        <text x="191" y="4" font-size="11.5" fill="#57534e">ค่าดูแล &amp; งบเผา R&amp;D (Opex/Burn)</text>
-        <line x1="395" y1="0" x2="418" y2="0" stroke="#b91c1c" stroke-width="2.2" stroke-dasharray="5 3" />
-        <text x="424" y="4" font-size="11.5" fill="#b91c1c">ยอดใช้จ่ายสะสม (สเกล 1M)</text>
+        <rect x="180" y="-6" width="11" height="11" rx="2" fill="#b45309" opacity="0.88" />
+        <text x="196" y="4" font-size="11.5" fill="#57534e">ค่าดูแล &amp; งบเผา R&amp;D (Opex/Burn)</text>
+        <line x1="400" y1="0" x2="424" y2="0" stroke="#b91c1c" stroke-width="2.2" stroke-dasharray="5 3" />
+        <text x="430" y="4" font-size="11.5" fill="#b91c1c">ยอดใช้จ่ายสะสม (แกนขวา 0–1M)</text>
       </g>
     </svg>
   `;
+}
+
+function renderRoiSection() {
+  const scenarios = biz.roiScenarios || [];
+  if (scenarios.length === 0) return;
+
+  const tabsEl = document.getElementById('roi-scenario-tabs');
+  tabsEl.innerHTML = scenarios.map(sc => `
+    <button type="button" class="roi-tab-btn ${state.roiScenario === sc.id ? 'active' : ''}" data-sc="${sc.id}">${sc.label}</button>
+  `).join('');
+
+  tabsEl.querySelectorAll('.roi-tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.roiScenario = btn.dataset.sc;
+      tabsEl.querySelectorAll('.roi-tab-btn').forEach(b => b.classList.toggle('active', b.dataset.sc === state.roiScenario));
+      drawRoiChart();
+    });
+  });
+
+  drawRoiChart();
+}
+
+function drawRoiChart() {
+  const scenarios = biz.roiScenarios || [];
+  const sc = scenarios.find(s => s.id === state.roiScenario) || scenarios[0];
+  if (!sc) return;
+
+  const pts = sc.points;
+  const W = 800, H = 310;
+  const pad = { top: 38, right: 28, bottom: 44, left: 72 };
+  const plotW = W - pad.left - pad.right;
+  const plotH = H - pad.top - pad.bottom;
+
+  const minY = -1000000;
+  const maxY = 600000;
+  const yScale = v => pad.top + ((maxY - v) / (maxY - minY)) * plotH;
+  const yZero = yScale(0);
+  const stepX = plotW / (pts.length - 1);
+
+  let gridSvg = '';
+  for (let v = -1000000; v <= 600000; v += 200000) {
+    const y = yScale(v);
+    const isZero = v === 0;
+    gridSvg += `<line x1="${pad.left}" y1="${y.toFixed(1)}" x2="${W - pad.right}" y2="${y.toFixed(1)}" stroke="${isZero ? '#1c1917' : '#e4e1d8'}" stroke-width="${isZero ? 1.4 : 1}" ${isZero ? '' : 'stroke-dasharray="3 3"'} />`;
+    gridSvg += `<text x="${pad.left - 10}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="11" font-weight="${isZero ? '700' : '400'}" fill="${isZero ? '#1c1917' : '#57534e'}">${v === 0 ? '0 (คุ้มทุน)' : (v / 1000) + 'k'}</text>`;
+  }
+
+  let revBarsSvg = '';
+  const lineCoords = pts.map((p, idx) => {
+    const x = pad.left + idx * stepX;
+    const y = yScale(p.cumNet);
+    if (p.rev > 0) {
+      const topRev = yScale(p.rev);
+      const hRev = yZero - topRev;
+      revBarsSvg += `<rect x="${(x - 11).toFixed(1)}" y="${topRev.toFixed(1)}" width="22" height="${Math.max(2, hRev).toFixed(1)}" rx="3" fill="#10b981" opacity="0.32" />`;
+      revBarsSvg += `<text x="${x.toFixed(1)}" y="${(topRev - 5).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="600" fill="#047857">+${Math.round(p.rev / 1000)}k</text>`;
+    }
+    return { x, y, p };
+  });
+
+  // Area under/over 0 for J-curve
+  const pathD = lineCoords.map((c, i) => `${i === 0 ? 'M' : 'L'} ${c.x.toFixed(1)} ${c.y.toFixed(1)}`).join(' ');
+
+  const dotsAndLabels = lineCoords.map((c, i) => {
+    const isPos = c.p.cumNet >= 0;
+    const color = isPos ? '#1b4332' : '#b91c1c';
+    const showVal = i === 0 || i === 3 || i === 5 || i === pts.length - 1 || (i > 5 && i % 2 === 1);
+    const lblY = isPos ? c.y - 10 : c.y + 16;
+    return `
+      <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="4.2" fill="${color}" stroke="#fff" stroke-width="1.5" />
+      ${showVal ? `<text x="${c.x.toFixed(1)}" y="${lblY.toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" fill="${color}">${c.p.cumNet >= 0 ? '+' : ''}${Math.round(c.p.cumNet / 1000)}k</text>` : ''}
+      <text x="${c.x.toFixed(1)}" y="${H - 14}" text-anchor="middle" font-size="11" font-weight="600" fill="#1c1917">${c.p.yr}</text>
+    `;
+  }).join('');
+
+  document.getElementById('roi-chart').innerHTML = `
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="กราฟเส้น ROI และกระแสเงินสดสุทธิสะสม 20 ปี">
+      ${gridSvg}
+      ${revBarsSvg}
+      <path d="${pathD}" fill="none" stroke="#1b4332" stroke-width="2.5" />
+      ${dotsAndLabels}
+      <g transform="translate(${pad.left}, 14)">
+        <rect x="0" y="-6" width="12" height="11" rx="2" fill="#10b981" opacity="0.45" />
+        <text x="18" y="4" font-size="11.5" fill="#57534e">รายได้คาดการณ์ต่อปี (เริ่มมีจริงหลังปี 13–15)</text>
+        <line x1="275" y1="0" x2="300" y2="0" stroke="#1b4332" stroke-width="2.5" />
+        <text x="306" y="4" font-size="11.5" fill="#1c1917">กระแสเงินสดสุทธิสะสม (J-Curve: แดง=ยังไม่คืนทุน, เขียว=คืนทุนแล้ว)</text>
+      </g>
+    </svg>
+  `;
+
+  document.getElementById('roi-summary-kpis').innerHTML = `
+    <div class="roi-kpi-box"><div class="k">จุดติดลบเงินสดสูงสุด (Max Cash Out)</div><div class="v neg tabular">${sc.maxCashOut}</div></div>
+    <div class="roi-kpi-box"><div class="k">ระยะเวลาคืนทุนเงินสด (Payback)</div><div class="v tabular">${sc.paybackYear}</div></div>
+    <div class="roi-kpi-box"><div class="k">กระแสเงินสดสุทธิหลังสูตรนิ่ง</div><div class="v pos tabular">${sc.steadyNetPerYr}</div></div>
+  `;
+
+  document.getElementById('roi-scenario-note').textContent = sc.summary;
 }
 
 // ==================== TAB 6: KNOWLEDGE BASE BLOG ====================

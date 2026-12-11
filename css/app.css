@@ -650,6 +650,69 @@ details.deep-card summary:hover { background: var(--surface-warm); }
   display: block;
 }
 
+.roi-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.roi-tab-btn {
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--fg-muted);
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.roi-tab-btn:hover {
+  border-color: var(--primary-border);
+  color: var(--primary);
+}
+
+.roi-tab-btn.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+
+.roi-kpi-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.roi-kpi-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+}
+
+.roi-kpi-box .k {
+  font-size: 0.76rem;
+  color: var(--fg-muted);
+  margin-bottom: 4px;
+}
+
+.roi-kpi-box .v {
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--fg);
+}
+
+.roi-kpi-box .v.neg { color: var(--danger); }
+.roi-kpi-box .v.pos { color: var(--primary); }
+
+@media (max-width: 720px) {
+  .roi-kpi-row { grid-template-columns: 1fr; }
+}
+
 /* ==================== RESPONSIVE ==================== */
 @media (max-width: 1024px) {
   .kpi-strip, .phase-timeline, .card-grid-4 { grid-template-columns: repeat(2, 1fr); }
