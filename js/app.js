@@ -79,6 +79,7 @@ async function init() {
   renderBusinessTab();
   renderResearchTab();
   initKbBlogTab();
+  initHouseConceptTab();
   syncRouteFromHash();
   window.addEventListener('hashchange', syncRouteFromHash);
 }
@@ -895,9 +896,395 @@ function syncRouteFromHash() {
     const slug = hash.slice(3);
     switchTab('kb');
     openKbArticle(slug, false);
-  } else if (['map', 'roadmap', 'products', 'business', 'research'].includes(hash)) {
+  } else if (['map', 'roadmap', 'products', 'business', 'research', 'house-concept'].includes(hash)) {
     switchTab(hash);
   }
+}
+
+// ==================== TAB 7: HOUSE & CAFÉ CONCEPT GALLERY (4 SEPARATE OPTIONS • 5 ANGLES EACH) ====================
+const HOUSE_CONCEPT_OPTIONS = [
+  {
+    id: 'opt1',
+    badge: 'แบบที่ 1',
+    title: 'บ้าน 2 ชั้น + คาเฟ่',
+    subtitle: '~132 ตร.ม. • งบวันนี้ ~2.50M • วิวสูงชั้น 2',
+    kpis: [
+      { label: 'พื้นที่ใช้สอยรวม', val: '~132 ตร.ม.', sub: 'บ้าน 2 ชั้น 96 ตร.ม. (ตัดชั้นลอย) + ปีกโรงแปรรูป 36 ตร.ม.' },
+      { label: 'จุดเด่นหลัก', val: 'วิวสูง & แยกชั้น', sub: 'ชั้นบนมองเห็นทั้งแปลง 7.5 ไร่ แยกเสียงจากชั้นล่างชัดเจน' },
+      { label: 'งบประมาณ (ราคาวันนี้)', val: '~2.50 ล้านบาท', sub: 'รวมโซลาร์ 10 kW + ระบบ (เหลือสำรอง 5 แสนในกรอบ 3M)' },
+      { label: 'เผื่อเงินเฟ้ออีก 10 ปี', val: '~3.4–3.8 ล้าน', sub: 'ฐานเงินเฟ้อค่าก่อสร้าง 3–4%/ปี' }
+    ],
+    slides: [
+      {
+        src: 'assets/concepts/lakeside-house-cafe/opt1-2story/01-front.jpg',
+        short: '1. มุมหน้าบ้าน',
+        title: 'แบบที่ 1 — มุมหน้าบ้าน 2 ชั้น (ชั้นล่าง Home Café + ปีกขวาโรงแปรรูปและห้องแบต)',
+        desc: 'ตัวบ้าน คสล. เรียบง่าย 6×8 ม. 2 ชั้น (ตัดชั้นลอยออก) พร้อมแผงโซลาร์บนหลังคาและปีกโรงแปรรูป/ห้องแบตด้านขวา'
+      },
+      {
+        src: 'assets/concepts/lakeside-house-cafe/opt1-2story/02-front-aerial.jpg',
+        short: '2. Bird\'s-Eye ด้านหน้า',
+        title: 'แบบที่ 1 — มุม Bird\'s-Eye จากด้านหน้า (ทล.2091 → ลานจอดรถ → บ้าน 2 ชั้น → สระน้ำด้านหลัง)',
+        desc: 'เห็นตำแหน่งจริงเทียบถนนหลวง ทล.2091 ฝั่งขวา ลานจอดหินคลุกหน้าบ้าน และสระน้ำลึก 5 ม. ด้านหลัง'
+      },
+      {
+        src: 'assets/concepts/lakeside-house-cafe/opt1-2story/03-approach-hwy2091.jpg',
+        short: '3. มุมจากถนน ทล.2091',
+        title: 'แบบที่ 1 — มุมมองจากถนนหลวง ทล.2091 ทางเข้าหน้าโครงการ',
+        desc: 'มุมมองจริงเวลาลูกค้าหรือรถขนส่งเลี้ยวจาก ทล.2091 เข้าสู่ลานจอดรถหินคลุกหน้าบ้าน'
+      },
+      {
+        src: 'assets/concepts/lakeside-house-cafe/opt1-2story/04-rear-pond.jpg',
+        short: '4. มุมด้านหลัง (ฝั่งสระ)',
+        title: 'แบบที่ 1 — มุมด้านหลังมองข้ามสระน้ำลึก 5 ม. (ร่นตัวบ้าน 6–8 ม. จากตลิ่ง)',
+        desc: 'ฝั่งซ้ายเป็นห้องแบตปูนทึบ+โรงแปรรูป ฝั่งขวาเป็นด้านหลังบ้าน 2 ชั้นพร้อมประตูหลังส่วนตัวและหน้าต่างห้องนอน/ห้องทำงานตรงแปลน 2D'
+      },
+      {
+        src: 'assets/concepts/lakeside-house-cafe/opt1-2story/05-rear-aerial.jpg',
+        short: '5. Bird\'s-Eye ด้านหลัง',
+        title: 'แบบที่ 1 — มุม Bird\'s-Eye จากด้านหลังเหนือสระน้ำ มองทะลุไป ทล.2091',
+        desc: 'ตรวจความสัมพันธ์พื้นที่จริงทั้งแนว: สระลึก 5 ม. → สนามหญ้าร่น 6–8 ม. → บ้าน 2 ชั้น → ลานจอด → ทล.2091'
+      },
+      {
+        src: 'assets/concepts/lakeside-house-cafe/opt1-2story/plan-2d.jpg',
+        short: '6. แบบแปลน 2D',
+        title: 'แบบที่ 1 — แปลน 2 มิติ ชั้น 1 + ปีกข้าง (84 ตร.ม.) และชั้น 2 (48 ตร.ม.)',
+        desc: 'ชั้นล่างมีห้องทำงานปรับเป็นห้องนอนผู้สูงอายุได้ + ชั้นบน 2 ห้องนอน 1 ห้องน้ำ + ปีกโรงแปรรูป/ห้องแบตแยกทึบ'
+      },
+      {
+        src: 'assets/concepts/lakeside-house-cafe/opt1-2story/site-plan-1to1.png',
+        short: '7. ผังวางจริง 1:1 ม.',
+        title: 'แบบที่ 1 — ผังวางตำแหน่งสเกลจริง 1:1 เมตรในกรอบชมพูเข้ม (~40×58 ม.)',
+        desc: 'เทียบตำแหน่งตัวบ้าน 6×8 ม. + ปีกข้าง 4×9 ม. กับสระน้ำลึก 5 ม. และ ทล.2091'
+      }
+    ],
+    notes: [
+      { title: 'ข้อดี: ได้วิวสูงและแยกความเป็นส่วนตัวชัดเจน', text: 'ชั้นบนมองเห็นทั้งสวน 7.5 ไร่และสระน้ำ ลมโกรก กันสัตว์เลื้อยคลาน และลูกค้าด้านล่างไม่รบกวนโซนห้องนอน' },
+      { title: 'ข้อควรระวังสำหรับวัยเกษียณ (อายุ 65+)', text: 'การเดินขึ้นลงบันไดทุกวันจะเริ่มเหนื่อย จึงออกแบบให้มีห้องทำงานชั้นล่าง (3×3.5 ม.) + ห้องน้ำอาบน้ำได้ เผื่อปรับเป็นห้องนอนล่างในอนาคต' },
+      { title: 'ห้องแบตโซลาร์ & ปีกโรงแปรรูป 220V แยกขาด', text: 'แยกผนังปูนทึบออกด้านข้าง (36 ตร.ม.) ห่างจากห้องนอนและรองรับการขอ อย./GMP อนาคต' }
+    ],
+    budget: [
+      { item: '1. ตัวบ้าน 2 ชั้น คสล. เรียบง่าย (96 ตร.ม.)', basis: '~13,000 บ./ตร.ม. (ตัดชั้นลอยออก)', amount: '1,250,000 บ.' },
+      { item: '2. ปีกข้างโรงแปรรูป + สต็อก + ห้องแบต (36 ตร.ม.)', basis: '~9,500 บ./ตร.ม. (ผนังทึบแยกประตู)', amount: '340,000 บ.' },
+      { item: '3. รื้อบ้านเดิม + ลานหินคลุก + บ่อบำบัด + เคาน์เตอร์ + แอร์', basis: 'งานภายนอกและตกแต่งพื้นฐาน', amount: '410,000 บ.' },
+      { item: '4. ระบบโซลาร์ Hybrid 10 kW + แบตลิเธียม 15 kWh', basis: 'ติดบนหลังคาชั้น 2 เดินสายลงห้องแบต', amount: '340,000 บ.' },
+      { item: '5. อุปกรณ์เริ่มต้น (ชุด R&D 220V ~56k + เครื่องชง/โต๊ะ)', basis: 'ชุดทดลองตลาด', amount: '160,000 บ.' }
+    ],
+    totalToday: '2,500,000 บ.',
+    totalSub: 'เหลือสำรอง 500,000 บ. ในกรอบ 3 ล้าน',
+    total10yr: '~3.4–3.8 ล้าน'
+  },
+  {
+    id: 'opt2',
+    badge: 'แบบที่ 2',
+    title: 'ชั้นเดียว + คาเฟ่ (มาตรฐาน)',
+    subtitle: '~136 ตร.ม. • งบวันนี้ ~2.28M • ประหยัดสุด',
+    kpis: [
+      { label: 'พื้นที่ใช้สอยรวม', val: '~136 ตร.ม.', sub: 'บ้านชั้นเดียว 100 ตร.ม. + ปีกโรงแปรรูป/ห้องแบต 36 ตร.ม.' },
+      { label: 'จุดเด่นหลัก', val: 'ไร้บันได & งบต่ำสุด', sub: 'เดินราบทั้งหลังอยู่ได้ยันแก่ หลังคากว้างติดโซลาร์ง่าย' },
+      { label: 'งบประมาณ (ราคาวันนี้)', val: '~2.28 ล้านบาท', sub: 'ถูกกว่า 2 ชั้น ~2.2 แสน (เหลือสำรอง 7.2 แสนในกรอบ 3M)' },
+      { label: 'เผื่อเงินเฟ้ออีก 10 ปี', val: '~3.1–3.5 ล้าน', sub: 'ฐานเงินเฟ้อค่าก่อสร้าง 3–4%/ปี' }
+    ],
+    slides: [
+      {
+        src: 'assets/concepts/lakeside-house-cafe/opt2-1story/01-front.jpg',
+        short: '1. มุมหน้าบ้าน',
+        title: 'แบบที่ 2 — มุมหน้าบ้านชั้นเดียว Modern Tropical Barn (ชานหน้าบ้าน ไม่มีชานริมสระ)',
+        desc: 'ซ้าย: ระแนงไม้บังตาโซนห้องนอน | กลาง: Home Café ประตูบานเฟี้ยม | ขวา: ปีกโรงแปรรูป 220V + ห้องแบตบานเกล็ดสีดำ'
+      },
+      {
+        src: 'assets/concepts/lakeside-house-cafe/opt2-1story/02-front-aerial.jpg',
+        short: '2. Bird\'s-Eye ด้านหน้า',
+        title: 'แบบที่ 2 — มุม Bird\'s-Eye จากด้านหน้า (ทล.2091 → ลานจอด → บ้านชั้นเดียว → สนามหญ้าริมสระ)',
+        desc: 'หลังคากว้างติดแผงโซลาร์ 10 kW ได้เต็มพื้นที่ ด้านหลังเว้นสนามหญ้าโล่ง 6–8 ม. ถึงสระน้ำลึก 5 ม. (ยังไม่ทำชาน Outdoor)'
+      },
+      {
+        src: 'assets/concepts/lakeside-house-cafe/opt2-1story/03-approach-hwy2091.jpg',
+        short: '3. มุมจากถนน ทล.2091',
+        title: 'แบบที่ 2 — มุมมองจากถนนหลวง ทล.2091 ทางเข้าหน้าโครงการ',
+        desc: 'มุมมองจริงจากถนน 2 เลนเข้าสู่ลานจอดหินคลุกใต้ร่มไม้เดิม เห็นตัวบ้านชั้นเดียวและปีกโรงแปรรูปชัดเจน'
+      },
+      {
+        src: 'assets/concepts/lakeside-house-cafe/opt2-1story/04-rear-pond.jpg',
+        short: '4. มุมด้านหลัง (ฝั่งสระ)',
+        title: 'แบบที่ 2 — มุมด้านหลังมองข้ามสระน้ำลึก 5 ม. (สนามหญ้าเรียบ ไม่มีชาน Outdoor)',
+        desc: 'ซ้าย: ห้องแบตปูนทึบ+โรงแปรรูป | กลาง: ประตูหลังส่วนตัว+หน้าต่างคาเฟ่ | ขวา: โซน 2 ห้องนอนพร้อมระแนงไม้ตรงแปลน 2D'
+      },
+      {
+        src: 'assets/concepts/lakeside-house-cafe/opt2-1story/05-rear-aerial.jpg',
+        short: '5. Bird\'s-Eye ด้านหลัง',
+        title: 'แบบที่ 2 — มุม Bird\'s-Eye จากด้านหลังเหนือสระน้ำ มองทะลุไป ทล.2091',
+        desc: 'เห็นแนวร่นสนามหญ้า 6–8 ม. ริมสระ, ปีกโรงแปรรูปติดถนนเข้าสวนด้านซ้าย, ลานจอดรถ และ ทล.2091 ด้านหลัง'
+      },
+      {
+        src: 'assets/concepts/lakeside-house-cafe/opt2-1story/plan-2d.jpg',
+        short: '6. แบบแปลน 2D',
+        title: 'แบบที่ 2 — แปลน 2 มิติ บ้านชั้นเดียวไร้บันได (~136 ตร.ม. • 17×9 ม.)',
+        desc: 'ซ้าย: 2 ห้องนอน + 1 ห้องน้ำ + ทางเข้าส่วนตัว | กลาง: Home Café + ห้องน้ำแขก | ขวา: โรงแปรรูป + สต็อก + ห้องแบต'
+      },
+      {
+        src: 'assets/concepts/lakeside-house-cafe/opt2-1story/site-plan-1to1.png',
+        short: '7. ผังวางจริง 1:1 ม.',
+        title: 'แบบที่ 2 — ผังวางตำแหน่งสเกลจริง 1:1 เมตรในกรอบชมพูเข้ม (~40×58 ม.)',
+        desc: 'ร่นตัวบ้านจากตลิ่งสระ 6–8 ม. (ยังไม่ทำชาน Outdoor) ลานจอดรถ 6–8 คันฝั่ง ทล.2091'
+      }
+    ],
+    notes: [
+      { title: 'ข้อดี: ถูกสุดและเหมาะกับวัยเกษียณระยะยาว', text: 'ประหยัดค่าโครงสร้างพื้นชั้น 2 และบันไดได้ ~2.2 แสนบาท เดินราบทั้งหลัง ทำความสะอาดและซ่อมบำรุงโซลาร์ง่าย' },
+      { title: 'ข้อควรระวังเรื่องความร้อนใต้หลังคา', text: 'บ้านชั้นเดียวรับแดดตรงทั้งผืนหลังคา ต้องบุฉนวน PU Foam หนา 2 นิ้ว + ฝ้าสูงอย่างน้อย 3.0–3.2 ม.' },
+      { title: 'ต่อเติมชาน Outdoor ริมสระทีหลังได้', text: 'เริ่มจากโครงสร้างนี้ก่อนแล้วค่อยต่อชานไม้ยื่นไปริมสระเมื่อพร้อมเปิดรับลูกค้าจริง' }
+    ],
+    budget: [
+      { item: '1. ตัวบ้านชั้นเดียว (~100 ตร.ม. 2 นอน + Home Café)', basis: '~11,000 บ./ตร.ม. (โครงสร้างชั้นเดียว)', amount: '1,100,000 บ.' },
+      { item: '2. ปีกขวาโรงแปรรูป + สต็อก + ห้องแบต (36 ตร.ม.)', basis: '~9,000 บ./ตร.ม. (ผนังทึบแยกประตู)', amount: '325,000 บ.' },
+      { item: '3. รื้อบ้านเดิม + ลานหินคลุก + บ่อบำบัด + เคาน์เตอร์ + แอร์', basis: 'งานภายนอกและตกแต่งพื้นฐาน', amount: '375,000 บ.' },
+      { item: '4. ระบบโซลาร์ Hybrid 10 kW + แบตลิเธียม 15 kWh', basis: 'ติดตั้งและดูแลง่ายบนหลังคาชั้นเดียว', amount: '320,000 บ.' },
+      { item: '5. อุปกรณ์เริ่มต้น (ชุด R&D 220V ~56k + เครื่องชง/โต๊ะ)', basis: 'ชุดทดลองตลาด', amount: '160,000 บ.' }
+    ],
+    totalToday: '2,280,000 บ.',
+    totalSub: 'เหลือสำรอง 720,000 บ. ในกรอบ 3 ล้าน',
+    total10yr: '~3.1–3.5 ล้าน'
+  },
+  {
+    id: 'opt3',
+    badge: 'แบบที่ 3',
+    title: 'ชั้นเดียว + คาเฟ่ + Outdoor Zone',
+    subtitle: '~136 ตร.ม. + ชานริมสระ • งบวันนี้ ~2.35M',
+    kpis: [
+      { label: 'พื้นที่ใช้สอย + ชาน', val: '136 + 50 ตร.ม.', sub: 'ตัวบ้าน 136 ตร.ม. + ชานไม้ Outdoor ริมสระ ~50 ตร.ม.' },
+      { label: 'จุดเด่นหลัก', val: 'Outdoor ริมสระ 5 ม.', sub: 'ใช้จุดแข็งสระลึก 5 ม. + ไม้ใหญ่เดิมเป็นโซนรับแขกแสงเย็น' },
+      { label: 'งบประมาณ (ราคาวันนี้)', val: '~2.35 ล้านบาท', sub: 'เพิ่มงบชานไม้และราวกันตก ~7 หมื่น (เหลือสำรอง 6.5 แสน)' },
+      { label: 'เผื่อเงินเฟ้ออีก 10 ปี', val: '~3.2–3.6 ล้าน', sub: 'ฐานเงินเฟ้อค่าก่อสร้าง 3–4%/ปี' }
+    ],
+    slides: [
+      {
+        src: 'assets/concepts/lakeside-house-cafe/opt3-1story-outdoor/01-front.jpg',
+        short: '1. มุมหน้าบ้าน',
+        title: 'แบบที่ 3 — มุมหน้าบ้าน + ลานจอดรถโล่ง 5 คัน + ชานไม้ Outdoor ริมสระน้ำลึก 5 ม.',
+        desc: 'รอบบ้านโล่งโปร่ง กรอบชมพู ~1.4 ไร่ จอดรถสะดวก 5–8 คัน พร้อมโซน Outdoor ใต้ร่มไม้เดิมริมสระ'
+      },
+      {
+        src: 'assets/concepts/lakeside-house-cafe/opt3-1story-outdoor/02-front-aerial.jpg',
+        short: '2. Bird\'s-Eye ด้านหน้า',
+        title: 'แบบที่ 3 — มุม Bird\'s-Eye จากด้านหน้า (ทล.2091 → ลานจอด 5 คัน → บ้าน → ชาน Outdoor ริมสระ)',
+        desc: 'เห็นการจัดวางครบทั้งไซต์ตามผัง 1:1 ม. แยกฝั่งจอดรถ ทล.2091 กับฝั่งชานไม้ Outdoor ริมสระชัดเจน'
+      },
+      {
+        src: 'assets/concepts/lakeside-house-cafe/opt3-1story-outdoor/03-approach-hwy2091.jpg',
+        short: '3. มุมจากถนน ทล.2091',
+        title: 'แบบที่ 3 — มุมมองจากถนนหลวง ทล.2091 ทางเข้าหน้าโครงการ',
+        desc: 'ขับรถผ่าน ทล.2091 มองทะลุลานจอดรถเข้าไปเห็นตัวบ้าน โซน Outdoor ริมสระ และไฟประดับใต้ร่มไม้ได้ทันที'
+      },
+      {
+        src: 'assets/concepts/lakeside-house-cafe/opt3-1story-outdoor/04-rear-pond.jpg',
+        short: '4. มุมด้านหลัง (ฝั่งสระ)',
+        title: 'แบบที่ 3 — มุมด้านหลังมองข้ามสระน้ำลึก 5 ม. เข้าหาชานไม้ Outdoor Café',
+        desc: 'ชานไม้ริมสระพร้อมราวกันตกเหล็ก/ไม้โปร่ง ร่มสนาม และไฟประดับใต้ร่มไม้ใหญ่เดิมรับแสงเย็น'
+      },
+      {
+        src: 'assets/concepts/lakeside-house-cafe/opt3-1story-outdoor/05-rear-aerial.jpg',
+        short: '5. Bird\'s-Eye ด้านหลัง',
+        title: 'แบบที่ 3 — มุม Bird\'s-Eye จากด้านหลังเหนือสระน้ำ มองทะลุไป ทล.2091',
+        desc: 'ตรวจความสัมพันธ์ครบทั้งแปลง: สระลึก 5 ม. → ชาน Outdoor → บ้านชั้นเดียว → ลานจอด 5 คัน → ทล.2091'
+      },
+      {
+        src: 'assets/concepts/lakeside-house-cafe/opt3-1story-outdoor/plan-2d.jpg',
+        short: '6. แบบแปลน 2D',
+        title: 'แบบที่ 3 — แปลน 2 มิติ บ้านชั้นเดียว (~136 ตร.ม.) ต่อชาน Outdoor ฝั่งสระน้ำ',
+        desc: 'แยกโซนห้องนอนด้านเหนือขาดจากโซนลูกค้า และวางโรงแปรรูปด้านใต้ติดถนนเข้าสวน'
+      },
+      {
+        src: 'assets/concepts/lakeside-house-cafe/opt3-1story-outdoor/site-plan-1to1.png',
+        short: '7. ผังวางจริง 1:1 ม.',
+        title: 'แบบที่ 3 — ผังวางตำแหน่งสเกลจริง 1:1 เมตรในกรอบชมพูเข้ม (~40×58 ม.)',
+        desc: 'ร่นตัวบ้านจากขอบสระ 6–8 ม. กันดินสไลด์ แล้วใช้ชานไม้โครงสร้างเบายื่นมาริมตลิ่งพร้อมราวกันตก'
+      }
+    ],
+    notes: [
+      { title: 'จุดขายหลักของทำเล: สระน้ำลึก 5 ม. + ไม้ใหญ่เดิม', text: 'ขยายพื้นที่รับลูกค้าได้โดยไม่ต้องเพิ่มห้องแอร์ (ประหยัดค่าไฟโซลาร์) และได้บรรยากาศรีสอร์ตริมน้ำตั้งแต่เปิดวันแรก' },
+      { title: 'ความปลอดภัยริมตลิ่งสระลึก 5 ม.', text: 'ต้องร่นฐานรากตัวบ้านห่างขอบสระ 6–8 ม. และติดราวกันตกโปร่งตลอดชานไม้ Outdoor เพื่อกันอุบัติเหตุลูกค้า/เด็ก' },
+      { title: 'ประหยัดงบเจาะบาดาลรดสวน', text: 'สระลึก 5 ม. มีน้ำตลอดปี (~5,000+ ลบ.ม.) สูบน้ำโซลาร์จากสระรดสวนวนเกษตรได้ทันที' }
+    ],
+    budget: [
+      { item: '1. ตัวบ้านชั้นเดียว (~100 ตร.ม. 2 นอน + Home Café)', basis: '~11,000 บ./ตร.ม.', amount: '1,100,000 บ.' },
+      { item: '2. ปีกขวาโรงแปรรูป + สต็อก + ห้องแบต (36 ตร.ม.)', basis: '~9,000 บ./ตร.ม. (ผนังทึบแยกประตู)', amount: '325,000 บ.' },
+      { item: '3. ชานไม้ Outdoor ริมสระ + ราวกันตก + ลานจอด + รื้อบ้าน + แอร์', basis: 'รวมชานไม้เทียม/โครงเหล็ก ~50 ตร.ม.', amount: '445,000 บ.' },
+      { item: '4. ระบบโซลาร์ Hybrid 10 kW + แบตลิเธียม 15 kWh', basis: 'ติดบนหลังคาชั้นเดียว', amount: '320,000 บ.' },
+      { item: '5. อุปกรณ์เริ่มต้น (ชุด R&D 220V ~56k + เครื่องชง/โต๊ะ)', basis: 'รวมร่ม/โต๊ะ Outdoor', amount: '160,000 บ.' }
+    ],
+    totalToday: '2,350,000 บ.',
+    totalSub: 'เหลือสำรอง 650,000 บ. ในกรอบ 3 ล้าน',
+    total10yr: '~3.2–3.6 ล้าน'
+  },
+  {
+    id: 'opt4',
+    badge: 'แบบที่ 4 (แนะนำ)',
+    title: 'ชั้นเดียว หลังคาสูง (จั่วทึบ) + Outdoor',
+    subtitle: '~136 ตร.ม. • จั่วสูง 5.5 ม. ไม่ใช้กระจก • ~2.44M',
+    kpis: [
+      { label: 'หลังคาจั่วสูง (จั่วทึบ)', val: '5.0–5.5 ม.', sub: 'จั่วไม้ฝาทึบ + บานเกล็ดระบายลมร้อน (ไม่ใช้หน้าจั่วกระจก)' },
+      { label: 'พื้นที่ใช้สอย + ชาน', val: '136 + 50 ตร.ม.', sub: 'ไร้บันไดทั้งหลัง + โถงคาเฟ่ฝ้าสูง + ชาน Outdoor ริมสระ' },
+      { label: 'งบประมาณ (ราคาวันนี้)', val: '~2.44 ล้านบาท', sub: 'เพิ่มค่าจั่วสูง+ฝ้าไม้ ~9 หมื่น (เหลือสำรอง 5.6 แสนในกรอบ 3M)' },
+      { label: 'เผื่อเงินเฟ้ออีก 10 ปี', val: '~3.3–3.7 ล้าน', sub: 'ฐานเงินเฟ้อค่าก่อสร้าง 3–4%/ปี' }
+    ],
+    slides: [
+      {
+        src: 'assets/concepts/lakeside-house-cafe/opt4-1story-highroof/01-front.jpg',
+        short: '1. มุมหน้าบ้าน (จั่วทึบ)',
+        title: 'แบบที่ 4 — มุมหน้าบ้านหลังคาจั่วสูง 5.5 ม. กรุไม้ฝาทึบ + บานเกล็ดระบายลมร้อน (ไม่ใช้หน้าจั่วกระจก)',
+        desc: 'เหมาะกับอากาศร้อน 40°C ของสกลนคร: กันแดดเผา ทำความสะอาดง่าย ไม่รั่วฝน ชายคายื่นลึก ประตู–หน้าต่างสูงมาตรฐาน 2.4 ม.'
+      },
+      {
+        src: 'assets/concepts/lakeside-house-cafe/opt4-1story-highroof/02-front-aerial.jpg',
+        short: '2. Bird\'s-Eye ด้านหน้า',
+        title: 'แบบที่ 4 — มุม Bird\'s-Eye จากด้านหน้า (ทล.2091 → ลานจอด 6 คัน → บ้านจั่วสูง → Outdoor ริมสระ)',
+        desc: 'เห็นถนน ทล.2091 ด้านขวา ถนนเข้าสวน 7.5 ไร่ด้านซ้าย ลานจอดโล่ง หลังคาโซลาร์ 10 kW และชาน Outdoor ริมสระด้านหลัง'
+      },
+      {
+        src: 'assets/concepts/lakeside-house-cafe/opt4-1story-highroof/03-approach-hwy2091.jpg',
+        short: '3. มุมจากถนน ทล.2091',
+        title: 'แบบที่ 4 — มุมมองจากถนนหลวง ทล.2091 ทางเข้าหน้าโครงการ',
+        desc: 'มุมมองจริงจาก ทล.2091 เห็นจั่วสูงกรุไม้ทึบโดดเด่น ลานจอดกว้าง และปีกโรงแปรรูป/ห้องแบตด้านขวา'
+      },
+      {
+        src: 'assets/concepts/lakeside-house-cafe/opt4-1story-highroof/04-rear-pond.jpg',
+        short: '4. มุมด้านหลัง (ฝั่งสระ)',
+        title: 'แบบที่ 4 — มุมด้านหลังมองข้ามสระน้ำลึก 5 ม. เข้าหาชาน Outdoor ใต้ร่มไม้',
+        desc: 'ซ้าย: ห้องแบตปูนทึบ+โรงแปรรูป | กลาง: ชานไม้ Outdoor ริมสระมีราวกันตกเชื่อม Home Café | ขวา: 2 ห้องนอน+จั่วไม้ทึบพร้อมบานเกล็ด'
+      },
+      {
+        src: 'assets/concepts/lakeside-house-cafe/opt4-1story-highroof/05-rear-aerial.jpg',
+        short: '5. Bird\'s-Eye ด้านหลัง',
+        title: 'แบบที่ 4 — มุม Bird\'s-Eye จากด้านหลังเหนือสระน้ำ มองทะลุไป ทล.2091',
+        desc: 'ตรวจความถูกต้องครบทั้งแนว: สระลึก 5 ม. → ชาน Outdoor → บ้านจั่วสูง 5.5 ม. (ไม่ใช้หน้าจั่วกระจก) → ลานจอด → ทล.2091'
+      },
+      {
+        src: 'assets/concepts/lakeside-house-cafe/opt4-1story-highroof/plan-2d.jpg',
+        short: '6. แบบแปลน 2D',
+        title: 'แบบที่ 4 — แปลน 2 มิติ บ้านชั้นเดียวไร้บันได (~136 ตร.ม. • 17×9 ม.)',
+        desc: 'ใช้ผังพื้นเดียวกับแบบที่ 3 แต่ยกระดับฝ้าจั่วให้สูงโปร่ง 5.0–5.5 ม. พร้อมช่องบานเกล็ดระบายลมร้อน'
+      },
+      {
+        src: 'assets/concepts/lakeside-house-cafe/opt4-1story-highroof/site-plan-1to1.png',
+        short: '7. ผังวางจริง 1:1 ม.',
+        title: 'แบบที่ 4 — ผังวางตำแหน่งสเกลจริง 1:1 เมตรในกรอบชมพูเข้ม (~40×58 ม.)',
+        desc: 'ร่นตัวบ้านจากตลิ่งสระ 6–8 ม. ลานจอดรถฝั่ง ทล.2091 จอดได้ 6–8 คัน ปีกโรงแปรรูปเชื่อมถนนเข้าสวนหลังบ้าน'
+      }
+    ],
+    notes: [
+      { title: 'แก้จุดอ่อนต่างจังหวัด: จั่วทึบกรุไม้ฝา + บานเกล็ดระบายร้อน', text: 'ไม่ใช้หน้าจั่วกระจกสูง (ลดความร้อนสะสม ไม่กินแบตโซลาร์ ไม่ต้องปีนเช็ดกระจก 5 ม. และไม่เสี่ยงรั่วฝนสาด)' },
+      { title: 'โปร่งโล่งเหมือนรีสอร์ตในงบเพิ่มแค่ ~9 หมื่น', text: 'ยกชายคา 3.5 ม. ยอดจั่ว 5.5 ม. + ฉนวน PU Foam 2 นิ้ว + พัดลมเพดานใหญ่ เปิดประตูบานเฟี้ยมรับลมสระได้เกือบทั้งวัน' },
+      { title: 'ครบทุกโจทย์ระยะยาว (Aging-in-Place + อย./GMP)', text: 'ห้องนอน 2 ห้องแยกสงบ + โถง Home Café ฝ้าสูง + Outdoor ริมสระมีราวกันตก + โรงแปรรูป 220V แยกประตู + ห้องแบตปูนทึบ' }
+    ],
+    budget: [
+      { item: '1. ตัวบ้านชั้นเดียวหลังคาจั่วสูงทึบ (~100 ตร.ม.)', basis: 'จั่วสูง 5.5 ม. กรุไม้ฝา + บานเกล็ด + PU Foam 2"', amount: '1,200,000 บ.' },
+      { item: '2. ปีกขวาโรงแปรรูป + สต็อก + ห้องแบต (36 ตร.ม.)', basis: 'ผนังทึบแยกประตู + กระจกโชว์', amount: '325,000 บ.' },
+      { item: '3. ชานไม้ Outdoor ริมสระ + ราวกันตก + ลานจอด + รื้อบ้าน + แอร์', basis: 'รวมชานไม้และลานหินคลุก 6–8 คัน', amount: '435,000 บ.' },
+      { item: '4. ระบบโซลาร์ Hybrid 10 kW + แบตลิเธียม 15 kWh', basis: 'ติดบนหลังคาชั้นเดียว', amount: '320,000 บ.' },
+      { item: '5. อุปกรณ์เริ่มต้น (ชุด R&D 220V ~56k + เครื่องชง/โต๊ะ)', basis: 'ชุดทดลองตลาด', amount: '160,000 บ.' }
+    ],
+    totalToday: '2,440,000 บ.',
+    totalSub: 'เหลือสำรอง 560,000 บ. ในกรอบ 3 ล้าน',
+    total10yr: '~3.3–3.7 ล้าน'
+  }
+];
+
+function initHouseConceptTab() {
+  const tabsEl = document.getElementById('hc-option-tabs');
+  if (!tabsEl) return;
+
+  let activeOptId = 'opt4';
+
+  const kpisEl = document.getElementById('hc-kpis');
+  const galleryHeading = document.getElementById('hc-gallery-heading');
+  const counterEl = document.getElementById('hc-gallery-counter');
+  const mainImg = document.getElementById('hc-main-img');
+  const mainTitle = document.getElementById('hc-main-title');
+  const mainDesc = document.getElementById('hc-main-desc');
+  const thumbsEl = document.getElementById('hc-thumbs');
+  const prosHeading = document.getElementById('hc-pros-heading');
+  const notesEl = document.getElementById('hc-notes-list');
+  const budgetHeading = document.getElementById('hc-budget-heading');
+  const budgetBody = document.getElementById('hc-budget-body');
+
+  function renderOption(optId) {
+    const opt = HOUSE_CONCEPT_OPTIONS.find(o => o.id === optId) || HOUSE_CONCEPT_OPTIONS[0];
+    activeOptId = opt.id;
+
+    tabsEl.querySelectorAll('.hc-opt-btn').forEach(b => b.classList.toggle('active', b.dataset.opt === opt.id));
+
+    kpisEl.innerHTML = opt.kpis.map(k => `
+      <div class="kpi-tile">
+        <div class="label">${k.label}</div>
+        <div class="val tabular">${k.val}</div>
+        <div class="sub">${k.sub}</div>
+      </div>
+    `).join('');
+
+    galleryHeading.textContent = `${opt.badge}: ${opt.title} — ภาพ 3D & แบบแปลน`;
+    prosHeading.textContent = `จุดเด่น & ข้อควรระวัง (${opt.badge})`;
+    budgetHeading.textContent = `ประมาณการงบประมาณ (${opt.badge})`;
+
+    function selectSlide(idx) {
+      const s = opt.slides[idx];
+      if (!s) return;
+      mainImg.src = s.src;
+      mainImg.alt = s.title;
+      mainTitle.textContent = s.title;
+      mainDesc.textContent = s.desc;
+      counterEl.textContent = `${idx + 1} / ${opt.slides.length}`;
+      thumbsEl.querySelectorAll('.hc-thumb').forEach((b, i) => b.classList.toggle('active', i === idx));
+    }
+
+    thumbsEl.innerHTML = opt.slides.map((s, idx) => `
+      <button type="button" class="hc-thumb ${idx === 0 ? 'active' : ''}" data-idx="${idx}">
+        <img src="${s.src}" alt="${s.short}" loading="lazy" />
+        <span>${s.short}</span>
+      </button>
+    `).join('');
+    thumbsEl.querySelectorAll('.hc-thumb').forEach(btn => {
+      btn.addEventListener('click', () => selectSlide(Number(btn.dataset.idx)));
+    });
+    selectSlide(0);
+
+    notesEl.innerHTML = opt.notes.map(n => `
+      <div class="info-item">
+        <h4>${n.title}</h4>
+        <p>${n.text}</p>
+      </div>
+    `).join('');
+
+    budgetBody.innerHTML = opt.budget.map(r => `
+      <tr>
+        <td><strong>${r.item}</strong></td>
+        <td style="font-size:0.82rem;color:var(--fg-muted)">${r.basis}</td>
+        <td class="tabular" style="text-align:right;font-weight:700;white-space:nowrap">${r.amount}</td>
+      </tr>
+    `).join('') + `
+      <tr style="background:var(--primary-soft)">
+        <td colspan="2"><strong>รวมงบจริงราคาวันนี้ (${opt.totalSub})</strong></td>
+        <td class="tabular" style="text-align:right;font-weight:700;color:var(--primary);white-space:nowrap">${opt.totalToday}</td>
+      </tr>
+      <tr>
+        <td colspan="2" style="color:var(--fg-muted)"><em>ประมาณการในอีก 10 ปีข้างหน้า (เงินเฟ้อค่าก่อสร้าง 3–4%/ปี)</em></td>
+        <td class="tabular" style="text-align:right;font-weight:600;color:var(--accent);white-space:nowrap">${opt.total10yr}</td>
+      </tr>
+    `;
+  }
+
+  tabsEl.innerHTML = HOUSE_CONCEPT_OPTIONS.map(o => `
+    <button type="button" class="hc-opt-btn ${o.id === activeOptId ? 'active' : ''}" data-opt="${o.id}" role="tab">
+      <span class="hc-opt-num">${o.badge}</span>
+      <span class="hc-opt-title">${o.title}</span>
+      <span class="hc-opt-sub">${o.subtitle}</span>
+    </button>
+  `).join('');
+
+  tabsEl.querySelectorAll('.hc-opt-btn').forEach(btn => {
+    btn.addEventListener('click', () => renderOption(btn.dataset.opt));
+  });
+
+  renderOption(activeOptId);
 }
 
 init();

@@ -36,6 +36,7 @@ jobs:
           cp -r css js data _site/
           cp assets/satellite-google-earth.png _site/assets/
           cp assets/deed-7rai-2ngan-24wah.jpg _site/assets/
+          cp -r assets/concepts _site/assets/
           touch _site/.nojekyll
 
       - name: Upload Pages artifact

@@ -1230,3 +1230,157 @@ details.deep-card summary:hover { background: var(--surface-warm); }
   .kb-article-header h1 { font-size: 1.38rem; }
   .kb-reader-nav { grid-template-columns: 1fr; }
 }
+
+/* ==================== TAB 7: HOUSE & CAFÉ CONCEPT GALLERY ==================== */
+.hc-option-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.hc-opt-btn {
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  text-align: left;
+  cursor: pointer;
+  font-family: var(--font-sans);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+}
+
+.hc-opt-btn:hover {
+  border-color: var(--primary-border);
+  background: var(--surface-warm);
+}
+
+.hc-opt-btn.active {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  box-shadow: 0 0 0 2px var(--primary-border);
+}
+
+.hc-opt-num {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 0.04em;
+}
+
+.hc-opt-title {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--fg);
+  line-height: 1.35;
+}
+
+.hc-opt-sub {
+  font-size: 0.78rem;
+  color: var(--fg-muted);
+}
+
+@media (max-width: 960px) {
+  .hc-option-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 560px) {
+  .hc-option-tabs { grid-template-columns: 1fr; }
+}
+
+.hc-stage {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: #141210;
+  margin-bottom: 14px;
+}
+
+.hc-stage img {
+  width: 100%;
+  max-height: 620px;
+  object-fit: contain;
+  display: block;
+  background: #141210;
+}
+
+.hc-caption-bar {
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  padding: 14px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.hc-caption-bar strong {
+  font-size: 0.96rem;
+  color: var(--primary);
+}
+
+.hc-caption-bar span {
+  font-size: 0.85rem;
+  color: var(--fg-muted);
+}
+
+.hc-thumbs {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.hc-thumb {
+  border: 2px solid var(--border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--surface);
+  cursor: pointer;
+  padding: 0;
+  text-align: left;
+  font-family: var(--font-sans);
+  transition: border-color 0.15s, transform 0.15s;
+}
+
+.hc-thumb:hover {
+  border-color: var(--primary-border);
+  transform: translateY(-1px);
+}
+
+.hc-thumb.active {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px var(--primary-soft);
+}
+
+.hc-thumb img {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  display: block;
+}
+
+.hc-thumb span {
+  display: block;
+  padding: 6px 8px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--fg);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hc-notes {
+  display: grid;
+  gap: 12px;
+}
+
+@media (max-width: 900px) {
+  .hc-thumbs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 560px) {
+  .hc-thumbs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
