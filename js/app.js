@@ -34,6 +34,8 @@ let kb = null;
 let kbBlog = null;
 let geo = null;
 let map = null;
+let house3d = null;
+let house3dLoading = false;
 
 async function init() {
   const [mRes, pRes, bRes, rRes, kRes, blogRes] = await Promise.all([
@@ -89,6 +91,9 @@ function switchTab(tabId) {
   state.tab = tabId;
   document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
   document.querySelectorAll('.view-section').forEach(s => s.classList.toggle('active', s.id === `tab-${tabId}`));
+  if (tabId === 'house-concept') {
+    ensureHouse3DViewer();
+  }
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -1194,8 +1199,10 @@ function initHouseConceptTab() {
   if (!tabsEl) return;
 
   let activeOptId = 'opt4';
+  state.houseConceptOpt = activeOptId;
 
   const kpisEl = document.getElementById('hc-kpis');
+  const heading3dEl = document.getElementById('hc-3d-heading');
   const galleryHeading = document.getElementById('hc-gallery-heading');
   const counterEl = document.getElementById('hc-gallery-counter');
   const mainImg = document.getElementById('hc-main-img');
@@ -1210,8 +1217,12 @@ function initHouseConceptTab() {
   function renderOption(optId) {
     const opt = HOUSE_CONCEPT_OPTIONS.find(o => o.id === optId) || HOUSE_CONCEPT_OPTIONS[0];
     activeOptId = opt.id;
+    state.houseConceptOpt = opt.id;
 
     tabsEl.querySelectorAll('.hc-opt-btn').forEach(b => b.classList.toggle('active', b.dataset.opt === opt.id));
+    if (house3d) house3d.setOption(opt.id);
+    if (typeof window.__syncCutawayBtn === 'function') window.__syncCutawayBtn(0);
+    if (heading3dEl) heading3dEl.textContent = `โมเดล 3 มิติหมุนได้ 360° (${opt.badge}: ${opt.title})`;
 
     kpisEl.innerHTML = opt.kpis.map(k => `
       <div class="kpi-tile">
@@ -1285,6 +1296,88 @@ function initHouseConceptTab() {
   });
 
   renderOption(activeOptId);
+}
+
+async function ensureHouse3DViewer() {
+  if (house3d) {
+    requestAnimationFrame(() => house3d.resize());
+    return;
+  }
+  if (house3dLoading) return;
+  const stage = document.getElementById('hc-3d-canvas');
+  if (!stage) return;
+  house3dLoading = true;
+
+  try {
+    const { House3DViewer } = await import('./house-3d-viewer.js');
+    house3d = new House3DViewer(stage);
+    house3d.setOption(state.houseConceptOpt || 'opt4');
+
+    // Bind camera preset buttons
+    document.querySelectorAll('.hc-3d-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.hc-3d-btn').forEach(b => b.classList.toggle('active', b === btn));
+        house3d.flyToPreset(btn.dataset.cam);
+      });
+    });
+
+    // Bind Auto-Rotate 360° toggle
+    const rotBtn = document.getElementById('hc-toggle-rotate');
+    if (rotBtn) {
+      let rotOn = false;
+      rotBtn.addEventListener('click', () => {
+        rotOn = !rotOn;
+        house3d.setAutoRotate(rotOn);
+        rotBtn.classList.toggle('active', rotOn);
+        rotBtn.textContent = rotOn ? 'หยุดหมุนอัตโนมัติ' : 'หมุน 360° อัตโนมัติ';
+      });
+    }
+
+    // Bind Roof / Floor Cutaway toggle (2-state for 1-story, 3-state for 2-story: Full -> 2F Interior -> 1F Interior)
+    const roofBtn = document.getElementById('hc-toggle-roof');
+    if (roofBtn) {
+      let cutLevel = 0;
+      const syncBtn = lvl => {
+        cutLevel = lvl;
+        const isTwoStory = (state.houseConceptOpt || 'opt4') === 'opt1';
+        roofBtn.classList.toggle('active', cutLevel > 0);
+        if (isTwoStory) {
+          roofBtn.textContent =
+            cutLevel === 0 ? 'ดูภายในชั้น 2 (เปิดหลังคา)'
+            : cutLevel === 1 ? 'ดูภายในชั้น 1 (ซ่อนชั้น 2)'
+            : 'ปิดหลังคา & ชั้น 2 กลับคืน';
+        } else {
+          roofBtn.textContent = cutLevel === 0 ? 'เปิดหลังคาดูห้องภายใน' : 'ปิดหลังคากลับคืน';
+        }
+      };
+      window.__syncCutawayBtn = syncBtn;
+      syncBtn(0);
+      roofBtn.addEventListener('click', () => {
+        const isTwoStory = (state.houseConceptOpt || 'opt4') === 'opt1';
+        const nextLevel = isTwoStory ? (cutLevel + 1) % 3 : (cutLevel + 1) % 2;
+        house3d.setCutawayLevel(nextLevel);
+        syncBtn(nextLevel);
+      });
+    }
+
+    // Bind Sun Time-of-Day slider
+    const sunSlider = document.getElementById('hc-sun-slider');
+    const sunTimeEl = document.getElementById('hc-sun-time');
+    if (sunSlider && sunTimeEl) {
+      sunSlider.addEventListener('input', () => {
+        const h = Number(sunSlider.value);
+        const hh = String(Math.floor(h)).padStart(2, '0');
+        const mm = h % 1 === 0 ? '00' : '30';
+        sunTimeEl.textContent = `${hh}:${mm}`;
+        house3d.setSunHour(h);
+      });
+    }
+  } catch (err) {
+    console.error('Failed to load 3D viewer:', err);
+    stage.innerHTML = `<div style="padding:32px;text-align:center;color:var(--fg-muted)">ไม่สามารถโหลดโมเดล 3D ได้ (${err.message}) — กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ตสำหรับโหลด Three.js</div>`;
+  } finally {
+    house3dLoading = false;
+  }
 }
 
 init();

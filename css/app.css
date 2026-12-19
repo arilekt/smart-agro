@@ -1377,6 +1377,107 @@ details.deep-card summary:hover { background: var(--surface-warm); }
   gap: 12px;
 }
 
+/* 360° 3D Architectural Viewer */
+.hc-3d-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.hc-3d-presets,
+.hc-3d-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.hc-3d-btn,
+.hc-3d-toggle {
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--fg-muted);
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.hc-3d-btn:hover,
+.hc-3d-toggle:hover {
+  border-color: var(--primary-border);
+  color: var(--primary);
+}
+
+.hc-3d-btn.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+
+.hc-3d-toggle.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.hc-sun-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface-warm);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 0.78rem;
+  color: var(--fg);
+}
+
+.hc-sun-control input[type="range"] {
+  width: 96px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.hc-3d-stage {
+  position: relative;
+  width: 100%;
+  height: 520px;
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: #dbeafe;
+  cursor: grab;
+  touch-action: none;
+}
+
+.hc-3d-stage:active { cursor: grabbing; }
+
+.hc-3d-compass {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  z-index: 5;
+  pointer-events: none;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--primary);
+}
+
+@media (max-width: 720px) {
+  .hc-3d-stage { height: 380px; }
+}
+
 @media (max-width: 900px) {
   .hc-thumbs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }

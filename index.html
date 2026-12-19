@@ -8,6 +8,14 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Noto+Serif+Thai:wght@600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/app.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
 </head>
 <body>
   <!-- Clean Executive Top Bar -->
@@ -554,6 +562,37 @@
       <div id="hc-option-tabs" class="hc-option-tabs" role="tablist" aria-label="เลือกแบบบ้าน"></div>
 
       <div id="hc-kpis" class="kpi-strip"></div>
+
+      <!-- Interactive 360° 3D Architectural Viewer (Three.js / WebGL) -->
+      <div class="surface-block">
+        <div class="block-head">
+          <h2 id="hc-3d-heading">โมเดล 3 มิติหมุนได้ 360° (สเกลจริง 1:1 เมตร • เทียบ ทล.2091 &amp; สระลึก 5 ม.)</h2>
+          <span>ลากเมาส์หมุน • เลื่อนลูกกลิ้งซูม • คลิกขวาเลื่อนฉาก</span>
+        </div>
+
+        <div class="hc-3d-toolbar">
+          <div class="hc-3d-presets" role="group" aria-label="มุมกล้องด่วน">
+            <button type="button" class="hc-3d-btn active" data-cam="front">หน้าบ้าน</button>
+            <button type="button" class="hc-3d-btn" data-cam="frontAerial">Bird's-Eye หน้า</button>
+            <button type="button" class="hc-3d-btn" data-cam="hwy2091">จาก ทล.2091</button>
+            <button type="button" class="hc-3d-btn" data-cam="rearPond">ด้านหลัง (สระ 5 ม.)</button>
+            <button type="button" class="hc-3d-btn" data-cam="rearAerial">Bird's-Eye หลัง</button>
+            <button type="button" class="hc-3d-btn" data-cam="topPlan">มุมบน (แปลน)</button>
+          </div>
+          <div class="hc-3d-tools">
+            <button type="button" id="hc-toggle-rotate" class="hc-3d-toggle">หมุน 360° อัตโนมัติ</button>
+            <button type="button" id="hc-toggle-roof" class="hc-3d-toggle">เปิดหลังคาดูห้องภายใน</button>
+            <label class="hc-sun-control" for="hc-sun-slider">
+              <span>แดดเวลา <strong id="hc-sun-time" class="tabular">16:00</strong></span>
+              <input type="range" id="hc-sun-slider" min="7" max="17.5" step="0.5" value="16" />
+            </label>
+          </div>
+        </div>
+
+        <div id="hc-3d-canvas" class="hc-3d-stage" aria-label="โมเดล 3 มิติหมุนได้ 360 องศา">
+          <div class="hc-3d-compass">N ↑ • ขวา: ทล.2091 (ตะวันออก) • ซ้าย: สระลึก 5 ม. (ตะวันตก)</div>
+        </div>
+      </div>
 
       <div class="surface-block">
         <div class="block-head">
