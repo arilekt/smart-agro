@@ -106,19 +106,49 @@ html {
 
 .nav-btn {
   height: 38px;
-  padding: 0 15px;
+  padding: 0 13px;
   border: 1px solid transparent;
   background: transparent;
   color: var(--fg-muted);
   border-radius: 999px;
   font-family: inherit;
-  font-size: 0.88rem;
+  font-size: 0.84rem;
   font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   gap: 7px;
   transition: background 180ms ease, color 180ms ease, border-color 180ms ease;
+}
+
+.nav-hamburger {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 12px 0 14px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--primary);
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.nav-hamburger:hover {
+  background: var(--primary-soft);
+  border-color: var(--primary-border);
+}
+
+.nav-active-label {
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .nav-btn:hover { background: var(--surface-warm); color: var(--fg); }
@@ -1474,14 +1504,246 @@ details.deep-card summary:hover { background: var(--surface-warm); }
   color: var(--primary);
 }
 
-@media (max-width: 720px) {
-  .hc-3d-stage { height: 380px; }
-}
-
 @media (max-width: 900px) {
   .hc-thumbs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
-@media (max-width: 560px) {
-  .hc-thumbs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* ==================== HAMBURGER MENU (TABLET & MOBILE PORTRAIT/LANDSCAPE <= 1140px) ==================== */
+@media (max-width: 1140px) {
+  .header-inner {
+    height: 56px;
+    padding: 0 16px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+  }
+  .brand-loc { display: none; }
+  .brand-mark { width: 30px; height: 30px; border-radius: 8px; }
+  .brand-name { font-size: 0.98rem; }
+
+  .nav-hamburger { display: inline-flex; }
+
+  .nav-pills {
+    display: none;
+    position: absolute;
+    top: 56px;
+    left: 0;
+    right: 0;
+    background: rgba(255, 255, 255, 0.98);
+    border-bottom: 1px solid var(--border-strong);
+    box-shadow: 0 14px 32px -12px rgba(28, 25, 23, 0.2);
+    padding: 10px 16px 14px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    z-index: 60;
+  }
+  .nav-pills.is-open { display: flex; }
+  .nav-btn {
+    width: 100%;
+    height: 42px;
+    padding: 0 14px;
+    border-radius: var(--radius-sm);
+    justify-content: flex-start;
+    font-size: 0.9rem;
+  }
+}
+
+/* ==================== COMPREHENSIVE MOBILE UX OVERHAUL (<= 768px) ==================== */
+@media (max-width: 768px) {
+  html { font-size: 14.5px; }
+
+  .header-inner { padding: 0 12px; height: 52px; }
+  .nav-pills { top: 52px; padding: 8px 12px 12px; }
+  .brand { gap: 8px; }
+  .brand-mark { width: 28px; height: 28px; border-radius: 7px; }
+  .brand-name { font-size: 0.94rem; line-height: 1.2; }
+
+  /* Tighter container, intro & surface padding */
+  .container { padding: 14px 12px 44px; }
+  .section-intro { margin-bottom: 14px; gap: 8px; }
+  .section-intro h1 { font-size: 1.25rem; line-height: 1.32; }
+  .section-intro p { font-size: 0.84rem; line-height: 1.55; }
+  .surface-block { padding: 14px 12px; margin-bottom: 14px; }
+  .block-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    margin-bottom: 12px;
+  }
+  .block-head h2 { font-size: 1rem; line-height: 1.35; }
+  .block-head span { font-size: 0.76rem; }
+
+  /* 2-column compact KPI grid instead of 4 tall stacked boxes */
+  .kpi-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .kpi-tile { padding: 11px 12px; }
+  .kpi-tile .label { font-size: 0.72rem; }
+  .kpi-tile .val { font-size: 1.05rem; margin: 2px 0; }
+  .kpi-tile .sub { font-size: 0.72rem; line-height: 1.35; }
+
+  /* Tab 1: Map controls & floating pills without collision */
+  .map-controls-bar { padding: 10px 12px; gap: 10px; }
+  .control-group {
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  .control-group::-webkit-scrollbar { display: none; }
+  .control-label { flex-shrink: 0; font-size: 0.74rem; }
+  .seg-btn { flex-shrink: 0; height: 32px; padding: 0 11px; font-size: 0.78rem; white-space: nowrap; }
+  .map-frame { height: 58vh; min-height: 360px; }
+  .map-mode-pills { top: 10px; left: 10px; padding: 3px; }
+  .mode-pill { height: 28px; padding: 0 9px; font-size: 0.73rem; }
+  .map-zoom-stack {
+    top: 50px;
+    right: 10px;
+    flex-direction: column;
+  }
+  .zoom-btn { width: 32px; height: 32px; }
+  .legend-strip { gap: 8px 12px; font-size: 0.74rem; padding: 10px 12px; }
+
+  /* Convert wide tables into clean stacked mobile cards (ZERO squished columns!) */
+  .table-wrap {
+    overflow-x: visible;
+  }
+  .exec-table,
+  .exec-table tbody,
+  .exec-table tr,
+  .exec-table td {
+    display: block;
+    width: 100%;
+  }
+  .exec-table thead {
+    display: none;
+  }
+  .exec-table tr {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    margin-bottom: 10px;
+  }
+  .exec-table tr:last-child {
+    margin-bottom: 0;
+  }
+  .exec-table td {
+    border: 0 !important;
+    padding: 4px 0 !important;
+    text-align: left !important;
+    white-space: normal !important;
+    font-size: 0.85rem;
+    line-height: 1.55;
+  }
+  .exec-table td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--fg-muted);
+    margin-bottom: 2px;
+  }
+  .exec-table td[colspan] {
+    padding-bottom: 2px !important;
+  }
+  .exec-table td[colspan]::before {
+    display: none;
+  }
+
+  .chart-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .chart-wrap svg { min-width: 560px; }
+
+  /* Tab 4: ROI tabs horizontal swipe */
+  .roi-tabs {
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  .roi-tabs::-webkit-scrollbar { display: none; }
+  .roi-tab-btn { flex-shrink: 0; white-space: nowrap; font-size: 0.76rem; }
+
+  /* Tab 6: KB Blog swipeable category pills & readable article */
+  .kb-hero { padding-bottom: 14px; margin-bottom: 14px; gap: 12px; }
+  .kb-hero-text h1 { font-size: 1.3rem; }
+  .kb-pills {
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  .kb-pills::-webkit-scrollbar { display: none; }
+  .kb-pill { flex-shrink: 0; white-space: nowrap; padding: 6px 12px; font-size: 0.78rem; }
+  .kb-card { padding: 16px; }
+  .kb-article-sheet { padding: 16px 14px; }
+  .kb-prose { font-size: 0.92rem; line-height: 1.75; }
+
+  /* Tab 7: House Concept 2x2 Option Grid + Mobile 3D Viewer + Swipeable Thumbnails */
+  .hc-option-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .hc-opt-btn { padding: 10px 11px; gap: 2px; }
+  .hc-opt-num { font-size: 0.68rem; }
+  .hc-opt-title { font-size: 0.82rem; line-height: 1.3; }
+  .hc-opt-sub { font-size: 0.7rem; line-height: 1.3; }
+
+  .hc-3d-toolbar { gap: 8px; margin-bottom: 10px; }
+  .hc-3d-presets {
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  .hc-3d-presets::-webkit-scrollbar { display: none; }
+  .hc-3d-btn { flex-shrink: 0; white-space: nowrap; padding: 6px 11px; font-size: 0.75rem; }
+  .hc-3d-tools { width: 100%; gap: 6px; }
+  .hc-3d-toggle { flex: 1 1 auto; text-align: center; padding: 7px 10px; font-size: 0.75rem; }
+  .hc-sun-control { width: 100%; justify-content: space-between; padding: 6px 12px; }
+  .hc-sun-control input[type="range"] { flex: 1; max-width: 180px; }
+  .hc-3d-stage { height: 340px; min-height: 300px; }
+  .hc-3d-compass {
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    font-size: 0.68rem;
+    padding: 4px 10px;
+    text-align: center;
+  }
+
+  .hc-stage img { max-height: 340px; }
+  .hc-caption-bar { padding: 10px 12px; }
+  .hc-caption-bar strong { font-size: 0.86rem; }
+  .hc-caption-bar span { font-size: 0.78rem; }
+
+  .hc-thumbs {
+    display: flex !important;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x mandatory;
+    gap: 8px;
+    padding-bottom: 4px;
+  }
+  .hc-thumb {
+    flex: 0 0 132px;
+    scroll-snap-align: start;
+  }
+  .hc-thumb span { font-size: 0.7rem; padding: 5px 6px; }
 }

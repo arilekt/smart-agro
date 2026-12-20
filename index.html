@@ -36,7 +36,16 @@
         </div>
       </div>
 
-      <nav class="nav-pills" aria-label="เมนูหลัก">
+      <button type="button" id="nav-hamburger" class="nav-hamburger" aria-label="เปิดเมนูนำทาง" aria-expanded="false" aria-controls="main-nav">
+        <span id="nav-active-label" class="nav-active-label">แผนผังโครงการ</span>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+
+      <nav id="main-nav" class="nav-pills" aria-label="เมนูหลัก">
         <button type="button" class="nav-btn active" data-tab="map">แผนผังโครงการ</button>
         <button type="button" class="nav-btn" data-tab="roadmap">แผนงาน &amp; งบประมาณ</button>
         <button type="button" class="nav-btn" data-tab="products">ผลผลิต &amp; แปรรูป</button>

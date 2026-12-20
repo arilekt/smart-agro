@@ -82,6 +82,7 @@ async function init() {
   renderResearchTab();
   initKbBlogTab();
   initHouseConceptTab();
+  enhanceMobileTables();
   syncRouteFromHash();
   window.addEventListener('hashchange', syncRouteFromHash);
 }
@@ -89,8 +90,19 @@ async function init() {
 // ==================== NAVIGATION ====================
 function switchTab(tabId) {
   state.tab = tabId;
-  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+  document.querySelectorAll('.nav-btn').forEach(b => {
+    const isAct = b.dataset.tab === tabId;
+    b.classList.toggle('active', isAct);
+    if (isAct) {
+      const lbl = document.getElementById('nav-active-label');
+      if (lbl) lbl.textContent = b.textContent.trim();
+    }
+  });
   document.querySelectorAll('.view-section').forEach(s => s.classList.toggle('active', s.id === `tab-${tabId}`));
+  const navEl = document.getElementById('main-nav');
+  const hamBtn = document.getElementById('nav-hamburger');
+  if (navEl) navEl.classList.remove('is-open');
+  if (hamBtn) hamBtn.setAttribute('aria-expanded', 'false');
   if (tabId === 'house-concept') {
     ensureHouse3DViewer();
   }
@@ -98,6 +110,29 @@ function switchTab(tabId) {
 }
 
 function bindNavigation() {
+  const navEl = document.getElementById('main-nav');
+  const hamBtn = document.getElementById('nav-hamburger');
+
+  if (hamBtn && navEl) {
+    hamBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      const open = navEl.classList.toggle('is-open');
+      hamBtn.setAttribute('aria-expanded', String(open));
+    });
+    document.addEventListener('click', e => {
+      if (navEl.classList.contains('is-open') && !navEl.contains(e.target) && !hamBtn.contains(e.target)) {
+        navEl.classList.remove('is-open');
+        hamBtn.setAttribute('aria-expanded', 'false');
+      }
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && navEl.classList.contains('is-open')) {
+        navEl.classList.remove('is-open');
+        hamBtn.setAttribute('aria-expanded', 'false');
+      }
+    });
+  }
+
   document.querySelectorAll('.nav-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       const target = btn.dataset.tab;
@@ -846,6 +881,7 @@ function openKbArticle(slug, updateHash = true) {
   `;
 
   document.getElementById('kb-reader-body').innerHTML = article.html;
+  enhanceMobileTables(document.getElementById('kb-reader-body'));
 
   const tocEl = document.getElementById('kb-reader-toc');
   const tocAside = tocEl.closest('.kb-toc-aside');
@@ -1281,6 +1317,7 @@ function initHouseConceptTab() {
         <td class="tabular" style="text-align:right;font-weight:600;color:var(--accent);white-space:nowrap">${opt.total10yr}</td>
       </tr>
     `;
+    enhanceMobileTables(budgetBody.closest('table'));
   }
 
   tabsEl.innerHTML = HOUSE_CONCEPT_OPTIONS.map(o => `
@@ -1378,6 +1415,27 @@ async function ensureHouse3DViewer() {
   } finally {
     house3dLoading = false;
   }
+}
+
+function enhanceMobileTables(root = document) {
+  const tables = root.matches && root.matches('table.exec-table')
+    ? [root]
+    : [...root.querySelectorAll('table.exec-table')];
+  tables.forEach(tbl => {
+    const headers = [...tbl.querySelectorAll('thead th')].map(th => th.textContent.trim());
+    if (headers.length === 0) return;
+    tbl.querySelectorAll('tbody tr').forEach(tr => {
+      const cells = [...tr.children];
+      let colIdx = 0;
+      cells.forEach(td => {
+        const span = Number(td.getAttribute('colspan') || 1);
+        if (span === 1 && headers[colIdx]) {
+          td.setAttribute('data-label', headers[colIdx]);
+        }
+        colIdx += span;
+      });
+    });
+  });
 }
 
 init();
