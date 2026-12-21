@@ -23,7 +23,8 @@ const state = {
   kbCategory: 'all',
   kbQuery: '',
   kbArticleSlug: null,
-  roiScenario: 'base'
+  roiScenario: 'base',
+  combinePlots: false
 };
 
 let master = null;
@@ -195,6 +196,30 @@ function bindMapControls() {
     });
   });
 
+  const combineChk = document.getElementById('chk-combine-plots');
+  if (combineChk) {
+    combineChk.checked = state.combinePlots;
+    combineChk.addEventListener('change', () => {
+      state.combinePlots = combineChk.checked;
+      const toggleLbl = combineChk.closest('.combine-toggle');
+      if (toggleLbl) toggleLbl.classList.toggle('is-active', state.combinePlots);
+      if (!state.combinePlots && state.selectedContext?.kind === 'feature' && state.selectedContext.item.combinedOnly) {
+        state.selectedId = null;
+        state.selectedContext = null;
+        renderDrawer();
+      }
+      renderMap();
+    });
+  }
+
+  const jumpHouseBtn = document.getElementById('btn-jump-house-concept');
+  if (jumpHouseBtn) {
+    jumpHouseBtn.addEventListener('click', () => {
+      switchTab('house-concept');
+      history.replaceState(null, '', '#house-concept');
+    });
+  }
+
   document.getElementById('btn-zoom-in').addEventListener('click', () => map.zoom(0.8));
   document.getElementById('btn-zoom-out').addEventListener('click', () => map.zoom(1.25));
   document.getElementById('btn-zoom-reset').addEventListener('click', () => map.resetView());
@@ -203,8 +228,30 @@ function bindMapControls() {
 function renderMap() {
   map.render(state, plan);
   const ph = plan.phases.find(p => p.id === state.phase) || plan.phases[0];
-  document.getElementById('caption-title').textContent = ph.title;
-  document.getElementById('caption-body').textContent = state.lens === 'overview' ? ph.summary : LENS_CAPTIONS[state.lens];
+  const prefix = state.combinePlots ? '[รวม 2 แปลง 114+115 • ~16.1 ไร่] ' : '';
+  document.getElementById('caption-title').textContent = `${prefix}${ph.title}`;
+  document.getElementById('caption-body').textContent = state.combinePlots && state.lens === 'overview'
+    ? `${ph.summary} • โหมดรวม 2 แปลง: เชื่อมแปลง 115 ด้านตะวันออก (~8.5 ไร่) พร้อมสระน้ำลึก 5 ม. และโซนหน้าถนน ทล.2091 (~1.4 ไร่)`
+    : (state.lens === 'overview' ? ph.summary : LENS_CAPTIONS[state.lens]);
+
+  const banner = document.getElementById('combined-plots-banner');
+  if (banner) banner.classList.toggle('is-hidden', !state.combinePlots);
+
+  const brandLoc = document.getElementById('brand-loc-text');
+  if (brandLoc) {
+    brandLoc.textContent = state.combinePlots
+      ? 'แผนแม่บทสวนวนเกษตร 15 ปี (พ.ศ. 2570–2585) • โหมดรวม 2 แปลง (114 + 115) ~16.1 ไร่'
+      : 'แผนแม่บทสวนวนเกษตร 15 ปี (พ.ศ. 2570–2585) • โฉนด 7 ไร่ 2 งาน 24 ตร.ว.';
+  }
+
+  const rmVal = document.getElementById('roadmap-area-val');
+  const rmSub = document.getElementById('roadmap-area-sub');
+  if (rmVal && rmSub) {
+    rmVal.textContent = state.combinePlots ? '~16.1 ไร่ (2 แปลง)' : '7 ไร่ 2 งาน 24 ตร.ว.';
+    rmSub.textContent = state.combinePlots
+      ? 'แปลง 114 (7.56 ไร่) + แปลง 115 (~8.53 ไร่) • ติด ทล.2091 + สระลึก 5 ม.'
+      : '12,096 ตร.ม. + แปลงสำรอง 8+7 ไร่';
+  }
 }
 
 function renderDrawer() {

@@ -32,7 +32,7 @@
         </div>
         <div>
           <div class="brand-name">Smart Agro สว่างแดนดิน</div>
-          <div class="brand-loc">แผนแม่บทสวนวนเกษตร 15 ปี (พ.ศ. 2570–2585) • โฉนด 7 ไร่ 2 งาน 24 ตร.ว.</div>
+          <div id="brand-loc-text" class="brand-loc">แผนแม่บทสวนวนเกษตร 15 ปี (พ.ศ. 2570–2585) • โฉนด 7 ไร่ 2 งาน 24 ตร.ว.</div>
         </div>
       </div>
 
@@ -78,9 +78,38 @@
           <div id="lens-selector" class="control-group">
             <button type="button" class="seg-btn lens active" data-lens="overview">ภาพรวมทั้งหมด</button>
             <button type="button" class="seg-btn lens" data-lens="water">ระบบน้ำ &amp; ระบายน้ำ</button>
-            <button type="button" class="seg-btn lens" data-lens="planting">พื้นที่ปลูก &amp; เลี้ยงวัว</button>
+            <button type="button" class="seg-btn lens" data-lens="planting">พื้นที่ปลูก &amp; ทุ่งหญ้า</button>
             <button type="button" class="seg-btn lens" data-lens="processing">โซนแปรรูป 1 ไร่ &amp; ถนน</button>
           </div>
+        </div>
+        <div class="control-group">
+          <label class="combine-toggle" for="chk-combine-plots">
+            <input type="checkbox" id="chk-combine-plots" />
+            <span>รวม 2 แปลง (114 + 115 • ~16.1 ไร่)</span>
+          </label>
+        </div>
+      </div>
+
+      <div id="combined-plots-banner" class="combined-banner is-hidden" aria-live="polite">
+        <div class="combined-stat">
+          <span class="combined-stat-label">พื้นที่รวมโครงการ (2 แปลง)</span>
+          <strong class="tabular">~16.1 ไร่ (~25,750 ตร.ม.)</strong>
+          <small>แปลง 114 (7.56 ไร่) + แปลง 115 (~8.53 ไร่)</small>
+        </div>
+        <div class="combined-stat">
+          <span class="combined-stat-label">แหล่งน้ำผิวดินหลัก</span>
+          <strong class="tabular">สระลึก 5 ม. (~5,000+ ลบ.ม.)</strong>
+          <small>มีน้ำตลอดปี สูบโซลาร์จ่ายเข้าแปลง 114 ได้</small>
+        </div>
+        <div class="combined-stat">
+          <span class="combined-stat-label">หน้ากว้างติดทางหลวง 2091</span>
+          <strong class="tabular">~78 เมตร (เข้าถึงโดยตรง)</strong>
+          <small>เปิดรับลูกค้าหน้าร้านและรถขนส่งได้ทันที</small>
+        </div>
+        <div class="combined-stat combined-stat-action">
+          <span class="combined-stat-label">โซนหน้าถนน (กรอบชมพู ~1.4 ไร่)</span>
+          <strong>บ้านพัก + คาเฟ่ + โรงแปรรูป</strong>
+          <button type="button" id="btn-jump-house-concept" class="combined-link-btn">ดูแบบบ้าน 3D (4 ทางเลือก) →</button>
         </div>
       </div>
 
@@ -137,7 +166,7 @@
       </div>
 
       <div class="kpi-strip">
-        <div class="kpi-tile"><div class="label">ขนาดแปลงหลัก</div><div class="val tabular">7 ไร่ 2 งาน 24 ตร.ว.</div><div class="sub">12,096 ตร.ม. + แปลงสำรอง 8+7 ไร่</div></div>
+        <div class="kpi-tile"><div class="label">ขนาดพื้นที่โครงการ</div><div id="roadmap-area-val" class="val tabular">7 ไร่ 2 งาน 24 ตร.ว.</div><div id="roadmap-area-sub" class="sub">12,096 ตร.ม. + แปลงสำรอง 8+7 ไร่</div></div>
         <div class="kpi-tile"><div class="label">งบประมาณ 3 ปีแรก</div><div class="val tabular">110,000 บาท</div><div class="sub">งานดิน รั้ว คอกกันวัว สวนป่า &amp; หญ้าแฝก</div></div>
         <div class="kpi-tile"><div class="label">ภาระงานบำรุงรักษา</div><div class="val">Low-Maint.</div><div class="sub">ปล่อยป่าโตเอง 10 ปี ไม่มีไม้ผล/ไผ่</div></div>
         <div class="kpi-tile"><div class="label">ลงไม้ผล &amp; พืชเศรษฐกิจ</div><div class="val tabular">ปีที่ 10–12</div><div class="sub">5 ปีก่อนเกษียณ พร้อมระบบน้ำโซลาร์</div></div>

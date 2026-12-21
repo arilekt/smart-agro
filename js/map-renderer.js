@@ -140,7 +140,11 @@ export class MapRenderer {
     this.layers.labels.innerHTML = '';
 
     for (const obj of this.master.objects) {
-      const emphasized = lens.master.includes(obj.category);
+      const isPlot115Combined = Boolean(state.combinePlots && obj.id === 'brother-plot-115');
+      const isPondCombined = Boolean(state.combinePlots && obj.id === 'brother-pond');
+      const emphasized = isPlot115Combined
+        ? lens.master.includes('parcel')
+        : lens.master.includes(obj.category);
       const isSelected = state.selectedId === obj.id;
       const g = el('g', {
         class: `map-obj ${isSelected ? 'is-selected' : ''}`,
@@ -149,14 +153,22 @@ export class MapRenderer {
       const st = obj.style || {};
 
       if (obj.geometry === 'polygon') {
-        const fill = obj.category === 'hazard' ? 'url(#hazard-hatch)' : (st.fill || '#1b4332');
+        const fill = obj.category === 'hazard'
+          ? 'url(#hazard-hatch)'
+          : (isPlot115Combined ? '#0f766e' : (st.fill || '#1b4332'));
         g.appendChild(el('polygon', {
           points: ptsStr(obj.coords),
           fill,
-          'fill-opacity': obj.category === 'hazard' ? 1 : (isVectorOnly ? Math.min(0.45, (st.fillOpacity ?? 0.2) + 0.12) : (st.fillOpacity ?? 0.16)),
-          stroke: isSelected ? '#b45309' : (obj.id === 'plot-114' ? '#1b4332' : (st.stroke || '#475569')),
-          'stroke-width': isSelected ? 2.2 : (obj.id === 'plot-114' ? 1.5 : (st.strokeWidth || 0.9)),
-          'stroke-dasharray': st.dash || null
+          'fill-opacity': obj.category === 'hazard'
+            ? 1
+            : (isVectorOnly ? Math.min(0.45, (st.fillOpacity ?? 0.2) + 0.12) : (isPlot115Combined ? 0.12 : (st.fillOpacity ?? 0.16))),
+          stroke: isSelected
+            ? '#b45309'
+            : ((obj.id === 'plot-114' || isPlot115Combined) ? '#1b4332' : (st.stroke || '#475569')),
+          'stroke-width': isSelected
+            ? 2.2
+            : ((obj.id === 'plot-114' || isPlot115Combined) ? 1.5 : (isPondCombined ? 1.4 : (st.strokeWidth || 0.9))),
+          'stroke-dasharray': isPlot115Combined ? null : (st.dash || null)
         }));
 
         if (obj.category === 'hazard' && emphasized) {
@@ -168,15 +180,15 @@ export class MapRenderer {
         if (emphasized) {
           const [cx, cy] = this.geo.centroid(obj.coords);
           const shortLabels = {
-            'brother-plot-115': 'แปลงพี่ชาย (115)',
-            'brother-pond': 'สระพี่ชาย (~18×36 ม.)',
-            'brother-house': 'บ้านพี่ชาย',
+            'brother-plot-115': isPlot115Combined ? 'แปลง 115 (รวมโครงการ ~8.5 ไร่)' : 'แปลงข้างเคียง (115)',
+            'brother-pond': isPondCombined ? 'สระหลักโครงการ (~18×36 ม. ลึก 5 ม.)' : 'สระน้ำลึก 5 ม. (~18×36 ม.)',
+            'brother-house': 'อาคารเดิม (แปลง 115)',
             'health-center-compound': 'สถานีอนามัยบ้านตาล (+2 ม.)',
             'highway-2091': 'ทล.2091'
           };
           if (shortLabels[obj.id]) {
             this.layers.labels.appendChild(el('text', {
-              x: cx, y: cy, 'text-anchor': 'middle', 'font-size': 3.1, 'font-weight': 700,
+              x: cx, y: isPlot115Combined ? cy - 26 : cy, 'text-anchor': 'middle', 'font-size': 3.1, 'font-weight': 700,
               fill: isVectorOnly ? '#1e293b' : '#ffffff',
               stroke: isVectorOnly ? '#ffffff' : '#0f172a',
               'stroke-width': 0.8, 'paint-order': 'stroke', style: 'pointer-events:none'
@@ -204,6 +216,7 @@ export class MapRenderer {
     this.layers.features.innerHTML = '';
     for (const f of plan.features) {
       if (f.hidden) continue;
+      if (f.combinedOnly && !state.combinePlots) continue;
       if (f.phase > state.phase) continue;
       if (f.untilPhase && state.phase > f.untilPhase) continue;
 
@@ -240,7 +253,25 @@ export class MapRenderer {
           this.layers.labels.appendChild(el('text', {
             x: cx, y: cy, 'text-anchor': 'middle', 'font-size': 3.2, 'font-weight': 700,
             fill: '#ecfccb', stroke: '#1a2e05', 'stroke-width': 0.8, 'paint-order': 'stroke', style: 'pointer-events:none'
-          }, 'พื้นที่เลี้ยงวัวพี่ชาย (~12 ปี)'));
+          }, 'ทุ่งหญ้าเปิดโล่ง (~10 ปี)'));
+        }
+        if (f.id === 'combined-house-cafe-zone' && emphasized) {
+          const [cx, cy] = this.geo.centroid(f.coords);
+          this.layers.labels.appendChild(el('text', {
+            x: cx, y: cy - 1.5, 'text-anchor': 'middle', 'font-size': 2.9, 'font-weight': 700,
+            fill: '#ffffff', stroke: '#831843', 'stroke-width': 0.8, 'paint-order': 'stroke', style: 'pointer-events:none'
+          }, 'โซนบ้านพัก & คาเฟ่'));
+          this.layers.labels.appendChild(el('text', {
+            x: cx, y: cy + 2.4, 'text-anchor': 'middle', 'font-size': 2.4, 'font-weight': 700,
+            fill: '#fce7f3', stroke: '#831843', 'stroke-width': 0.65, 'paint-order': 'stroke', style: 'pointer-events:none'
+          }, '(กรอบชมพู ~1.4 ไร่ • ติด ทล.2091)'));
+        }
+        if (f.id === 'combined-agro-expansion-115' && emphasized) {
+          const [cx, cy] = this.geo.centroid(f.coords);
+          this.layers.labels.appendChild(el('text', {
+            x: cx, y: cy, 'text-anchor': 'middle', 'font-size': 2.9, 'font-weight': 700,
+            fill: '#dcfce7', stroke: '#14532d', 'stroke-width': 0.8, 'paint-order': 'stroke', style: 'pointer-events:none'
+          }, 'โซนขยายวนเกษตร (~5.5 ไร่)'));
         }
       } else if (f.geometry === 'polyline' && Array.isArray(f.coords)) {
         if (st.bermWidth) {
