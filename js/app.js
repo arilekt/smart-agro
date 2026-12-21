@@ -24,7 +24,7 @@ const state = {
   kbQuery: '',
   kbArticleSlug: null,
   roiScenario: 'base',
-  combinePlots: false
+  combinePlots: new URLSearchParams(window.location.search).get('plan') === 'b'
 };
 
 let master = null;
@@ -185,6 +185,9 @@ function bindMapControls() {
       state.lens = btn.dataset.lens;
       document.querySelectorAll('#lens-selector .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.lens === state.lens));
       renderMap();
+      renderRoadmapTab();
+      renderBusinessTab();
+      enhanceMobileTables();
     });
   });
 
@@ -193,30 +196,40 @@ function bindMapControls() {
       state.mapMode = btn.dataset.mode;
       document.querySelectorAll('.mode-pill').forEach(b => b.classList.toggle('active', b.dataset.mode === state.mapMode));
       renderMap();
+      renderRoadmapTab();
+      renderBusinessTab();
+      enhanceMobileTables();
     });
   });
 
-  const combineChk = document.getElementById('chk-combine-plots');
-  if (combineChk) {
-    combineChk.checked = state.combinePlots;
-    combineChk.addEventListener('change', () => {
-      state.combinePlots = combineChk.checked;
-      const toggleLbl = combineChk.closest('.combine-toggle');
-      if (toggleLbl) toggleLbl.classList.toggle('is-active', state.combinePlots);
-      if (!state.combinePlots && state.selectedContext?.kind === 'feature' && state.selectedContext.item.combinedOnly) {
-        state.selectedId = null;
-        state.selectedContext = null;
-        renderDrawer();
+  document.querySelectorAll('.ab-seg-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const nextCombined = btn.dataset.plan === 'b';
+      if (state.combinePlots === nextCombined) return;
+      state.combinePlots = nextCombined;
+      const url = new URL(window.location.href);
+      url.searchParams.set('plan', state.combinePlots ? 'b' : 'a');
+      history.replaceState(null, '', url.toString());
+      if (state.selectedContext?.kind === 'feature') {
+        const it = state.selectedContext.item;
+        if ((it.combinedOnly && !state.combinePlots) || (it.singleOnly && state.combinePlots)) {
+          state.selectedId = null;
+          state.selectedContext = null;
+          renderDrawer();
+        }
       }
       renderMap();
+      renderRoadmapTab();
+      renderBusinessTab();
+      enhanceMobileTables();
     });
-  }
+  });
 
   const jumpHouseBtn = document.getElementById('btn-jump-house-concept');
   if (jumpHouseBtn) {
     jumpHouseBtn.addEventListener('click', () => {
       switchTab('house-concept');
-      history.replaceState(null, '', '#house-concept');
+      history.replaceState(null, '', `${window.location.search}#house-concept`);
     });
   }
 
@@ -225,33 +238,57 @@ function bindMapControls() {
   document.getElementById('btn-zoom-reset').addEventListener('click', () => map.resetView());
 }
 
-function renderMap() {
-  map.render(state, plan);
-  const ph = plan.phases.find(p => p.id === state.phase) || plan.phases[0];
-  const prefix = state.combinePlots ? '[รวม 2 แปลง 114+115 • ~16.1 ไร่] ' : '';
-  document.getElementById('caption-title').textContent = `${prefix}${ph.title}`;
-  document.getElementById('caption-body').textContent = state.combinePlots && state.lens === 'overview'
-    ? `${ph.summary} • โหมดรวม 2 แปลง: เชื่อมแปลง 115 ด้านตะวันออก (~8.5 ไร่) พร้อมสระน้ำลึก 5 ม. และโซนหน้าถนน ทล.2091 (~1.4 ไร่)`
-    : (state.lens === 'overview' ? ph.summary : LENS_CAPTIONS[state.lens]);
+function syncPlanScopeUI() {
+  const isB = state.combinePlots;
+  document.querySelectorAll('.ab-seg-btn').forEach(b => {
+    const act = (b.dataset.plan === 'b') === isB;
+    b.classList.toggle('active', act);
+    b.setAttribute('aria-selected', String(act));
+  });
+
+  const sumEl = document.getElementById('ab-scope-summary');
+  if (sumEl) {
+    sumEl.textContent = isB
+      ? 'โหมดรวม 2 แปลง (~16.1 ไร่): ปลูกเต็มพื้นที่แปลง 114+115 • ย่อโซนต้นน้ำเหลือ ~1.5 งาน • ใช้สระลึก 5 ม. แทนบาดาล'
+      : 'โหมดมาตรฐาน: โฉนด 31678 (7 ไร่ 2 งาน 24 ตร.ว.) • โซนโรงเรือน 1 ไร่ • บ่อบาดาลโซลาร์ปี 10';
+  }
+
+  const cmpLink = document.getElementById('ab-compare-link');
+  if (cmpLink) {
+    const hash = window.location.hash || `#${state.tab}`;
+    cmpLink.href = `?plan=${isB ? 'a' : 'b'}${hash}`;
+    cmpLink.textContent = isB ? 'เปิดแผน A เทียบในแท็บใหม่ ↗' : 'เปิดแผน B เทียบในแท็บใหม่ ↗';
+  }
 
   const banner = document.getElementById('combined-plots-banner');
-  if (banner) banner.classList.toggle('is-hidden', !state.combinePlots);
+  if (banner) banner.classList.toggle('is-hidden', !isB);
 
   const brandLoc = document.getElementById('brand-loc-text');
   if (brandLoc) {
-    brandLoc.textContent = state.combinePlots
-      ? 'แผนแม่บทสวนวนเกษตร 15 ปี (พ.ศ. 2570–2585) • โหมดรวม 2 แปลง (114 + 115) ~16.1 ไร่'
-      : 'แผนแม่บทสวนวนเกษตร 15 ปี (พ.ศ. 2570–2585) • โฉนด 7 ไร่ 2 งาน 24 ตร.ว.';
+    brandLoc.textContent = isB
+      ? 'แผนแม่บทสวนวนเกษตร 15 ปี (พ.ศ. 2570–2585) • แผน B: รวม 2 แปลง (114 + 115) ~16.1 ไร่'
+      : 'แผนแม่บทสวนวนเกษตร 15 ปี (พ.ศ. 2570–2585) • แผน A: โฉนด 7 ไร่ 2 งาน 24 ตร.ว.';
   }
 
   const rmVal = document.getElementById('roadmap-area-val');
   const rmSub = document.getElementById('roadmap-area-sub');
   if (rmVal && rmSub) {
-    rmVal.textContent = state.combinePlots ? '~16.1 ไร่ (2 แปลง)' : '7 ไร่ 2 งาน 24 ตร.ว.';
-    rmSub.textContent = state.combinePlots
-      ? 'แปลง 114 (7.56 ไร่) + แปลง 115 (~8.53 ไร่) • ติด ทล.2091 + สระลึก 5 ม.'
+    rmVal.textContent = isB ? '~16.1 ไร่ (2 แปลง)' : '7 ไร่ 2 งาน 24 ตร.ว.';
+    rmSub.textContent = isB
+      ? 'แปลง 114 (7.56 ไร่) + แปลง 115 (~8.53 ไร่) • โซนต้นน้ำ 1.5 งาน + หน้าถนน 1.4 ไร่'
       : '12,096 ตร.ม. + แปลงสำรอง 8+7 ไร่';
   }
+}
+
+function renderMap() {
+  syncPlanScopeUI();
+  map.render(state, plan);
+  const ph = plan.phases.find(p => p.id === state.phase) || plan.phases[0];
+  const prefix = state.combinePlots ? '[แผน B: รวม 2 แปลง ~16.1 ไร่] ' : '[แผน A: แปลง 114] ';
+  document.getElementById('caption-title').textContent = `${prefix}${ph.title}`;
+  document.getElementById('caption-body').textContent = state.combinePlots && state.lens === 'overview'
+    ? `${ph.summary} • แผน B: ใช้ประโยชน์เต็มพื้นที่แปลง 114+115, ย่อโซนต้นน้ำเหลือ ~1.5 งาน, ใช้สระลึก 5 ม. แทนบ่อบาดาล และย้ายบ้าน+คาเฟ่+แปรรูปไปกรอบชมพูริม ทล.2091`
+    : (state.lens === 'overview' ? ph.summary : LENS_CAPTIONS[state.lens]);
 }
 
 function renderDrawer() {
@@ -358,7 +395,36 @@ function renderDrawer() {
 }
 
 // ==================== TAB 2: ROADMAP & BUDGET ====================
+function getActiveBiz() {
+  return (state.combinePlots && biz.planB) ? { ...biz, ...biz.planB } : biz;
+}
+
 function renderRoadmapTab() {
+  const activeBiz = getActiveBiz();
+  const isB = state.combinePlots;
+  const master15 = activeBiz.masterBudget15Yr || [];
+  const total15 = master15.reduce((s, r) => s + r.amount, 0);
+  const starter3yr = master15.slice(0, 2).reduce((s, r) => s + r.amount, 0);
+  const reserveAmt = master15[master15.length - 1]?.amount || 50000;
+  const realSpend15 = total15 - reserveAmt;
+
+  const rm3Val = document.getElementById('roadmap-3yr-val');
+  const rm3Sub = document.getElementById('roadmap-3yr-sub');
+  if (rm3Val && rm3Sub) {
+    rm3Val.textContent = `${starter3yr.toLocaleString()} บาท`;
+    rm3Sub.textContent = isB
+      ? 'งานดิน รั้วรอบนอก 2 แปลง + สวนป่าแนวเหนือ 114–115'
+      : 'งานดิน รั้ว คอกกันวัว สวนป่า & หญ้าแฝก';
+  }
+  const rm15Title = document.getElementById('roadmap-15yr-title');
+  const rm15Sub = document.getElementById('roadmap-15yr-sub');
+  if (rm15Title && rm15Sub) {
+    rm15Title.textContent = isB
+      ? `งบประมาณจริงตลอดโครงการ 15 ปี — แผน B: รวม 2 แปลง ~16.1 ไร่ (กรอบ ${total15.toLocaleString()} บาท • แยกงบบ้าน+คาเฟ่ Tab 7)`
+      : `งบประมาณจริงตลอดโครงการ 15 ปี — แผน A: แปลง 114 เดี่ยว (กรอบ ${total15.toLocaleString()} บาท)`;
+    rm15Sub.textContent = `ลงทุน & ค่าดูแลจริง ${realSpend15.toLocaleString()} บาท + สำรอง ${reserveAmt.toLocaleString()} บาท`;
+  }
+
   const timeline = document.getElementById('phase-timeline');
   timeline.innerHTML = plan.phases.map(p => `
     <article class="phase-card ${p.id === 15 ? 'highlight' : ''}">
@@ -396,8 +462,6 @@ function renderRoadmapTab() {
     </tr>
   `).join('');
 
-  const master15 = biz.masterBudget15Yr || [];
-  const total15 = master15.reduce((s, r) => s + r.amount, 0);
   document.getElementById('master-budget-15yr-body').innerHTML = master15.map(r => `
     <tr>
       <td style="white-space:nowrap;font-weight:600;color:var(--primary)">${r.phase}</td>
@@ -407,7 +471,7 @@ function renderRoadmapTab() {
     </tr>
   `).join('') + `
     <tr style="background:var(--primary-soft)">
-      <td colspan="3"><strong>รวมกรอบงบประมาณทั้งโครงการ 15 ปี (ตั้งสมมติฐานรายได้ปีที่ 1–15 = 0 บาท)</strong></td>
+      <td colspan="3"><strong>รวมกรอบงบประมาณทั้งโครงการ 15 ปี (${isB ? 'แผน B: รวม 2 แปลง ~16.1 ไร่ • แยกงบบ้าน+คาเฟ่ Tab 7' : 'แผน A: แปลง 114 เดี่ยว • 7.5 ไร่'})</strong></td>
       <td class="tabular" style="text-align:right;font-weight:700;color:var(--primary)">${total15.toLocaleString()} บาท</td>
     </tr>
   `;
@@ -526,7 +590,8 @@ function renderProductsTab() {
 
 // ==================== TAB 4: BUSINESS PLAN & REVENUE FORECAST ====================
 function renderBusinessTab() {
-  document.getElementById('biz-kpis').innerHTML = biz.highlights.map(h => `
+  const activeBiz = getActiveBiz();
+  document.getElementById('biz-kpis').innerHTML = activeBiz.highlights.map(h => `
     <div class="kpi-tile">
       <div class="label">${h.label}</div>
       <div class="val tabular">${h.value}</div>
@@ -600,7 +665,7 @@ function renderBusinessTab() {
     </div>
   `).join('');
 
-  document.getElementById('biz-disclaimer').textContent = biz.disclaimer;
+  document.getElementById('biz-disclaimer').textContent = activeBiz.disclaimer;
 }
 
 // ==================== TAB 5: RESEARCH & EXPANSION ====================
@@ -642,7 +707,7 @@ function renderResearchTab() {
 }
 
 function renderCashflowChart() {
-  const data = biz.cashflowTimeline;
+  const data = getActiveBiz().cashflowTimeline;
   const W = 800, H = 315;
   const pad = { top: 42, right: 64, bottom: 56, left: 62 };
   const plotW = W - pad.left - pad.right;

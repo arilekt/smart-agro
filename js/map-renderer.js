@@ -217,6 +217,7 @@ export class MapRenderer {
     for (const f of plan.features) {
       if (f.hidden) continue;
       if (f.combinedOnly && !state.combinePlots) continue;
+      if (f.singleOnly && state.combinePlots) continue;
       if (f.phase > state.phase) continue;
       if (f.untilPhase && state.phase > f.untilPhase) continue;
 
@@ -255,23 +256,47 @@ export class MapRenderer {
             fill: '#ecfccb', stroke: '#1a2e05', 'stroke-width': 0.8, 'paint-order': 'stroke', style: 'pointer-events:none'
           }, 'ทุ่งหญ้าเปิดโล่ง (~10 ปี)'));
         }
+        if (f.id === 'combined-upstream-hub-600sqm' && emphasized) {
+          const [cx, cy] = this.geo.centroid(f.coords);
+          this.layers.labels.appendChild(el('text', {
+            x: cx, y: cy - 1.2, 'text-anchor': 'middle', 'font-size': 2.6, 'font-weight': 700,
+            fill: '#ffffff', stroke: '#4c1d95', 'stroke-width': 0.75, 'paint-order': 'stroke', style: 'pointer-events:none'
+          }, 'โซนหมัก / ตาก / วานิลลา'));
+          this.layers.labels.appendChild(el('text', {
+            x: cx, y: cy + 2.3, 'text-anchor': 'middle', 'font-size': 2.2, 'font-weight': 700,
+            fill: '#ede9fe', stroke: '#4c1d95', 'stroke-width': 0.6, 'paint-order': 'stroke', style: 'pointer-events:none'
+          }, '(~1.5 งาน • ลดจาก 1 ไร่)'));
+        }
         if (f.id === 'combined-house-cafe-zone' && emphasized) {
           const [cx, cy] = this.geo.centroid(f.coords);
           this.layers.labels.appendChild(el('text', {
-            x: cx, y: cy - 1.5, 'text-anchor': 'middle', 'font-size': 2.9, 'font-weight': 700,
-            fill: '#ffffff', stroke: '#831843', 'stroke-width': 0.8, 'paint-order': 'stroke', style: 'pointer-events:none'
+            x: cx, y: cy - 1.2, 'text-anchor': 'middle', 'font-size': 2.7, 'font-weight': 700,
+            fill: '#ffffff', stroke: '#831843', 'stroke-width': 0.75, 'paint-order': 'stroke', style: 'pointer-events:none'
           }, 'โซนบ้านพัก & คาเฟ่'));
           this.layers.labels.appendChild(el('text', {
-            x: cx, y: cy + 2.4, 'text-anchor': 'middle', 'font-size': 2.4, 'font-weight': 700,
-            fill: '#fce7f3', stroke: '#831843', 'stroke-width': 0.65, 'paint-order': 'stroke', style: 'pointer-events:none'
-          }, '(กรอบชมพู ~1.4 ไร่ • ติด ทล.2091)'));
+            x: cx, y: cy + 2.3, 'text-anchor': 'middle', 'font-size': 2.2, 'font-weight': 700,
+            fill: '#fce7f3', stroke: '#831843', 'stroke-width': 0.6, 'paint-order': 'stroke', style: 'pointer-events:none'
+          }, '(~2.1 งาน • ติด ทล.2091)'));
         }
-        if (f.id === 'combined-agro-expansion-115' && emphasized) {
+        const badgeLabels = {
+          'planA-livestock-veg-zone': ['ผัก + ปลา + ไก่/เป็ด', '(รายได้สั้น–กลาง)', '#78350f'],
+          'combined-livestock-veg-pond': ['ผัก + ปลา + ไก่/เป็ด', '(ริมสระตรงข้ามบ้าน)', '#78350f'],
+          'planA-hydro-dome': ['โดมผักไฮโดรฯ', '(+พื้นที่ขยาย)', '#164e63'],
+          'combined-hydro-dome-115': ['โดมผักไฮโดรฯ & ส่วนขยาย', '(ข้างคาเฟ่ฝั่งอนามัย)', '#164e63'],
+          'planA-poc-sandbox': ['โซนทดลอง POC', '(Agri-Tech Sandbox)', '#831843'],
+          'combined-poc-sandbox-115': ['โซนทดลอง POC', '(Agri-Tech Sandbox)', '#831843']
+        };
+        if (badgeLabels[f.id] && emphasized) {
           const [cx, cy] = this.geo.centroid(f.coords);
+          const [line1, line2, strokeCol] = badgeLabels[f.id];
           this.layers.labels.appendChild(el('text', {
-            x: cx, y: cy, 'text-anchor': 'middle', 'font-size': 2.9, 'font-weight': 700,
-            fill: '#dcfce7', stroke: '#14532d', 'stroke-width': 0.8, 'paint-order': 'stroke', style: 'pointer-events:none'
-          }, 'โซนขยายวนเกษตร (~5.5 ไร่)'));
+            x: cx, y: cy - 1.0, 'text-anchor': 'middle', 'font-size': 2.45, 'font-weight': 700,
+            fill: '#ffffff', stroke: strokeCol, 'stroke-width': 0.72, 'paint-order': 'stroke', style: 'pointer-events:none'
+          }, line1));
+          this.layers.labels.appendChild(el('text', {
+            x: cx, y: cy + 2.1, 'text-anchor': 'middle', 'font-size': 2.0, 'font-weight': 700,
+            fill: '#f8fafc', stroke: strokeCol, 'stroke-width': 0.58, 'paint-order': 'stroke', style: 'pointer-events:none'
+          }, line2));
         }
       } else if (f.geometry === 'polyline' && Array.isArray(f.coords)) {
         if (st.bermWidth) {
@@ -335,23 +360,35 @@ export class MapRenderer {
         }
       } else if (f.geometry === 'tree-grid') {
         const step = f.step || 4.8;
-        const bb = this.geo.bbox(this.plotPoly);
-        for (let x = bb.minX + 6; x <= bb.maxX - 6; x += step) {
-          for (let y = bb.minY + 12; y <= bb.maxY - 8; y += step) {
+        const poly = Array.isArray(f.polygon) ? f.polygon : this.plotPoly;
+        const isCustomPoly = Array.isArray(f.polygon);
+        const bb = this.geo.bbox(poly);
+        const padX = isCustomPoly ? 3 : 6;
+        const padTop = isCustomPoly ? 4 : 12;
+        const padBot = isCustomPoly ? 3 : 8;
+        const inset = isCustomPoly ? 2.5 : 5;
+        const activeHubId = state.combinePlots ? 'combined-upstream-hub-600sqm' : 'zone-processing-hub-1rai';
+        const excludeIds = state.combinePlots
+          ? [activeHubId, 'combined-livestock-veg-pond', 'combined-hydro-dome-115', 'combined-poc-sandbox-115']
+          : [activeHubId, 'planA-livestock-veg-zone', 'planA-hydro-dome', 'planA-poc-sandbox'];
+        const excludePolys = plan.features
+          .filter(item => excludeIds.includes(item.id) && item.phase <= state.phase && Array.isArray(item.coords))
+          .map(item => item.coords);
+
+        for (let x = bb.minX + padX; x <= bb.maxX - padX; x += step) {
+          for (let y = bb.minY + padTop; y <= bb.maxY - padBot; y += step) {
             if (f.excludeYRange && y > f.excludeYRange[0] && y < f.excludeYRange[1]) continue;
-            if (f.excludePoint) {
+            if (f.excludePoint && !state.combinePlots) {
               const [ex, ey, er] = f.excludePoint;
               if (Math.hypot(x - ex, y - ey) < er) continue;
             }
-            // Exclude the 1-rai processing hub!
-            const hub = plan.features.find(item => item.id === 'zone-processing-hub-1rai');
-            if (hub && this.geo.pointInPoly(x, y, hub.coords)) continue;
+            if (excludePolys.some(ep => this.geo.pointInPoly(x, y, ep))) continue;
 
-            if (this.geo.pointInPoly(x, y, this.plotPoly) &&
-                this.geo.pointInPoly(x - 5, y, this.plotPoly) &&
-                this.geo.pointInPoly(x + 6, y, this.plotPoly) &&
-                this.geo.pointInPoly(x, y - 5, this.plotPoly) &&
-                this.geo.pointInPoly(x, y + 6, this.plotPoly)) {
+            if (this.geo.pointInPoly(x, y, poly) &&
+                this.geo.pointInPoly(x - inset, y, poly) &&
+                this.geo.pointInPoly(x + inset, y, poly) &&
+                this.geo.pointInPoly(x, y - inset, poly) &&
+                this.geo.pointInPoly(x, y + inset, poly)) {
               g.appendChild(el('circle', {
                 cx: x.toFixed(2), cy: y.toFixed(2), r: f.radius || 1.25,
                 fill: st.color || '#78350f',

@@ -2,7 +2,7 @@ import { execSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-const APP_VERSION = 'v2.6';
+const APP_VERSION = 'v2.7';
 
 function runGit(cmd) {
   try {

@@ -57,6 +57,26 @@
     </div>
   </header>
 
+  <!-- Global A/B Plan Scope Switcher (synced with ?plan=a / ?plan=b URL) -->
+  <div class="ab-plan-bar" role="region" aria-label="สลับเปรียบเทียบแผน A และ แผน B">
+    <div class="ab-plan-inner">
+      <div class="ab-seg-group" role="tablist" aria-label="เลือกรูปแบบพื้นที่โครงการ">
+        <button type="button" class="ab-seg-btn active" data-plan="a" role="tab" aria-selected="true">
+          <span class="ab-tag">แผน A</span>
+          <span>แปลง 114 เดี่ยว (7.5 ไร่)</span>
+        </button>
+        <button type="button" class="ab-seg-btn" data-plan="b" role="tab" aria-selected="false">
+          <span class="ab-tag">แผน B</span>
+          <span>รวม 2 แปลง 114 + 115 (~16.1 ไร่)</span>
+        </button>
+      </div>
+      <div class="ab-plan-meta">
+        <span id="ab-scope-summary" class="ab-scope-summary">โหมดมาตรฐาน: โฉนด 31678 (7 ไร่ 2 งาน 24 ตร.ว.) • โซนโรงเรือน 1 ไร่</span>
+        <a id="ab-compare-link" class="ab-compare-link" href="?plan=b#map" target="_blank" rel="noopener">เปิดแผน B เทียบในแท็บใหม่ ↗</a>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== TAB 1: EXECUTIVE MAP SHOWCASE ==================== -->
   <section id="tab-map" class="view-section active">
     <div class="container">
@@ -79,36 +99,30 @@
             <button type="button" class="seg-btn lens active" data-lens="overview">ภาพรวมทั้งหมด</button>
             <button type="button" class="seg-btn lens" data-lens="water">ระบบน้ำ &amp; ระบายน้ำ</button>
             <button type="button" class="seg-btn lens" data-lens="planting">พื้นที่ปลูก &amp; ทุ่งหญ้า</button>
-            <button type="button" class="seg-btn lens" data-lens="processing">โซนแปรรูป 1 ไร่ &amp; ถนน</button>
+            <button type="button" class="seg-btn lens" data-lens="processing">โซนแปรรูป &amp; ถนน</button>
           </div>
-        </div>
-        <div class="control-group">
-          <label class="combine-toggle" for="chk-combine-plots">
-            <input type="checkbox" id="chk-combine-plots" />
-            <span>รวม 2 แปลง (114 + 115 • ~16.1 ไร่)</span>
-          </label>
         </div>
       </div>
 
       <div id="combined-plots-banner" class="combined-banner is-hidden" aria-live="polite">
         <div class="combined-stat">
-          <span class="combined-stat-label">พื้นที่รวมโครงการ (2 แปลง)</span>
-          <strong class="tabular">~16.1 ไร่ (~25,750 ตร.ม.)</strong>
-          <small>แปลง 114 (7.56 ไร่) + แปลง 115 (~8.53 ไร่)</small>
+          <span class="combined-stat-label">พื้นที่เกษตรเต็มผืน (แผน B)</span>
+          <strong class="tabular">~14.2 ไร่ (จากรวม 16.1 ไร่)</strong>
+          <small>ลงสวนป่า+โกโก้+กาแฟ+ไม้ผลเต็มแปลง 114 &amp; 115 รวมใต้สระน้ำ</small>
         </div>
         <div class="combined-stat">
-          <span class="combined-stat-label">แหล่งน้ำผิวดินหลัก</span>
+          <span class="combined-stat-label">โซนต้นน้ำแปลง 114 (ลดจาก 1 ไร่)</span>
+          <strong class="tabular">~1.5 งาน (~590 ตร.ม.)</strong>
+          <small>เฉพาะลานหมัก–โซลาร์โดม–วานิลลา–Zero-Waste (คืนที่ปลูก +2.5 งาน)</small>
+        </div>
+        <div class="combined-stat">
+          <span class="combined-stat-label">แหล่งน้ำผิวดินหลัก (แทนบาดาล)</span>
           <strong class="tabular">สระลึก 5 ม. (~5,000+ ลบ.ม.)</strong>
-          <small>มีน้ำตลอดปี สูบโซลาร์จ่ายเข้าแปลง 114 ได้</small>
-        </div>
-        <div class="combined-stat">
-          <span class="combined-stat-label">หน้ากว้างติดทางหลวง 2091</span>
-          <strong class="tabular">~78 เมตร (เข้าถึงโดยตรง)</strong>
-          <small>เปิดรับลูกค้าหน้าร้านและรถขนส่งได้ทันที</small>
+          <small>มีน้ำตลอดปี สูบโซลาร์จ่ายเข้าทั้ง 2 แปลง ประหยัดงบเจาะบาดาล</small>
         </div>
         <div class="combined-stat combined-stat-action">
-          <span class="combined-stat-label">โซนหน้าถนน (กรอบชมพู ~1.4 ไร่)</span>
-          <strong>บ้านพัก + คาเฟ่ + โรงแปรรูป</strong>
+          <span class="combined-stat-label">โซนบ้านพัก &amp; คาเฟ่ (ลดจาก 1.4 ไร่)</span>
+          <strong>~2.1 งาน (~840 ตร.ม.) ติด ทล.2091</strong>
           <button type="button" id="btn-jump-house-concept" class="combined-link-btn">ดูแบบบ้าน 3D (4 ทางเลือก) →</button>
         </div>
       </div>
@@ -151,6 +165,9 @@
         <span class="legend-item"><span class="swatch round" style="background:#0ea5e9"></span>มะพร้าวกะทิ &amp; น้ำหอม (ปี 10)</span>
         <span class="legend-item"><span class="swatch round" style="background:#a855f7"></span>อะโวคาโด &amp; หิมพานต์ (ปี 10)</span>
         <span class="legend-item"><span class="swatch round" style="background:#78350f"></span>โกโก้ &amp; กาแฟ (ปี 11–15)</span>
+        <span class="legend-item"><span class="swatch" style="background:#f59e0b"></span>ผัก+ปลา+ไก่/เป็ด (ปี 10+)</span>
+        <span class="legend-item"><span class="swatch" style="background:#06b6d4"></span>โดมผักไฮโดรฯ &amp; ส่วนขยาย (ปี 10+)</span>
+        <span class="legend-item"><span class="swatch" style="background:#ec4899"></span>โซนทดลอง POC (ปี 10+)</span>
       </div>
     </div>
   </section>
@@ -167,7 +184,7 @@
 
       <div class="kpi-strip">
         <div class="kpi-tile"><div class="label">ขนาดพื้นที่โครงการ</div><div id="roadmap-area-val" class="val tabular">7 ไร่ 2 งาน 24 ตร.ว.</div><div id="roadmap-area-sub" class="sub">12,096 ตร.ม. + แปลงสำรอง 8+7 ไร่</div></div>
-        <div class="kpi-tile"><div class="label">งบประมาณ 3 ปีแรก</div><div class="val tabular">110,000 บาท</div><div class="sub">งานดิน รั้ว คอกกันวัว สวนป่า &amp; หญ้าแฝก</div></div>
+        <div class="kpi-tile"><div class="label">งบประมาณ 3 ปีแรก</div><div id="roadmap-3yr-val" class="val tabular">110,000 บาท</div><div id="roadmap-3yr-sub" class="sub">งานดิน รั้ว คอกกันวัว สวนป่า &amp; หญ้าแฝก</div></div>
         <div class="kpi-tile"><div class="label">ภาระงานบำรุงรักษา</div><div class="val">Low-Maint.</div><div class="sub">ปล่อยป่าโตเอง 10 ปี ไม่มีไม้ผล/ไผ่</div></div>
         <div class="kpi-tile"><div class="label">ลงไม้ผล &amp; พืชเศรษฐกิจ</div><div class="val tabular">ปีที่ 10–12</div><div class="sub">5 ปีก่อนเกษียณ พร้อมระบบน้ำโซลาร์</div></div>
       </div>
@@ -202,8 +219,8 @@
 
       <div class="surface-block">
         <div class="block-head">
-          <h2>งบประมาณจริงตลอดโครงการ 15 ปี (อ้างอิงราคาตลาดไทย • กรอบ 1,000,000 บาท)</h2>
-          <span class="tabular">ลงทุน &amp; ค่าดูแลจริง 950,000 บาท + สำรอง 50,000 บาท</span>
+          <h2 id="roadmap-15yr-title">งบประมาณจริงตลอดโครงการ 15 ปี (อ้างอิงราคาตลาดไทย • กรอบ 1,000,000 บาท)</h2>
+          <span id="roadmap-15yr-sub" class="tabular">ลงทุน &amp; ค่าดูแลจริง 950,000 บาท + สำรอง 50,000 บาท</span>
         </div>
         <div class="table-wrap">
           <table class="exec-table">

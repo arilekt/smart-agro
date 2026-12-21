@@ -1813,7 +1813,119 @@ details.deep-card summary:hover { background: var(--surface-warm); }
   }
 }
 
-/* ==================== COMBINE 2 PLOTS TOGGLE & BANNER ==================== */
+/* ==================== GLOBAL A/B PLAN SWITCHER BAR ==================== */
+.ab-plan-bar {
+  background: var(--surface-warm);
+  border-bottom: 1px solid var(--border);
+}
+
+.ab-plan-inner {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 8px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 18px;
+  flex-wrap: wrap;
+}
+
+.ab-seg-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  padding: 3px;
+}
+
+.ab-seg-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 0;
+  background: transparent;
+  color: var(--fg-muted);
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.ab-seg-btn:hover {
+  color: var(--primary);
+}
+
+.ab-seg-btn.active {
+  background: var(--primary);
+  color: #fff;
+}
+
+.ab-tag {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.ab-seg-btn.active .ab-tag {
+  background: rgba(255, 255, 255, 0.22);
+  color: #fff;
+}
+
+.ab-plan-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 0.78rem;
+  color: var(--fg-muted);
+}
+
+.ab-compare-link {
+  color: var(--primary);
+  font-weight: 600;
+  text-decoration: none;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--primary-border);
+  background: var(--surface);
+  white-space: nowrap;
+  transition: background 0.15s, color 0.15s;
+}
+
+.ab-compare-link:hover {
+  background: var(--primary-soft);
+}
+
+@media (max-width: 720px) {
+  .ab-plan-inner {
+    padding: 8px 14px;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .ab-seg-group {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .ab-seg-btn {
+    justify-content: center;
+    font-size: 0.75rem;
+    padding: 6px 8px;
+  }
+  .ab-scope-summary { display: none; }
+  .ab-plan-meta { justify-content: flex-end; }
+}
+
+/* ==================== COMBINE 2 PLOTS BANNER ==================== */
 .combine-toggle {
   display: inline-flex;
   align-items: center;
