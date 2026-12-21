@@ -38,13 +38,14 @@ let house3d = null;
 let house3dLoading = false;
 
 async function init() {
-  const [mRes, pRes, bRes, rRes, kRes, blogRes] = await Promise.all([
+  const [mRes, pRes, bRes, rRes, kRes, blogRes, verRes] = await Promise.all([
     fetch('data/site-master.json'),
     fetch('data/agro-plan.json'),
     fetch('data/business-plan.json'),
     fetch('data/research-dossier.json'),
     fetch('data/kb-showcase.json'),
-    fetch('data/kb-blog.json')
+    fetch('data/kb-blog.json'),
+    fetch('data/version.json').catch(() => null)
   ]);
   master = await mRes.json();
   plan = await pRes.json();
@@ -52,6 +53,16 @@ async function init() {
   dossier = await rRes.json();
   kb = await kRes.json();
   kbBlog = await blogRes.json();
+
+  if (verRes && verRes.ok) {
+    try {
+      const ver = await verRes.json();
+      const verEl = document.getElementById('app-version');
+      const updEl = document.getElementById('app-last-updated');
+      if (verEl) verEl.textContent = `${ver.version}${ver.commit ? ` (${ver.commit})` : ''}`;
+      if (updEl && ver.lastUpdatedThai) updEl.textContent = `อัปเดตล่าสุด ${ver.lastUpdatedThai}`;
+    } catch { /* ignore malformed version.json */ }
+  }
 
   geo = createGeo(master.calibration);
   map = new MapRenderer(document.getElementById('masterplan-svg'), master, geo, {
